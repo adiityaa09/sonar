@@ -46,3 +46,5 @@ offline or `pytest` with the initialized database. Run `pre-commit run --all-fil
 for lint and formatting checks.
 
 See [progress](PROGRESS.md) and [Day 1 concepts](docs/concepts/day1.md).
+
+See [FMA ingestion](docs/data.md) and [Day 2 concepts](docs/concepts/day2.md).
