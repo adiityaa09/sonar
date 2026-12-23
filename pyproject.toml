@@ -9,3 +9,6 @@ select = ["E", "F", "I", "UP", "B"]
 testpaths = ["backend/tests"]
 pythonpath = ["backend"]
 markers = ["integration: requires a running initialized Postgres database"]
+
+[tool.ruff.lint.isort]
+known-first-party = ['app']
