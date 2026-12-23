@@ -1,0 +1,48 @@
+# Sonar
+
+Sonar will help listeners find music by describing what they want to hear.
+Day 1 provides a FastAPI health check and a PostgreSQL 16 catalog with pgvector.
+
+## Windows setup
+
+Start Docker Desktop. From PowerShell with Python 3.12 installed, run the following
+for a fresh checkout. Repeat the environment assignments in new shells.
+
+```powershell
+Set-Location D:\projects\sonar
+$env:HF_HOME = 'D:\hf_cache'
+$env:PIP_CACHE_DIR = 'D:\pip_cache'
+$env:PRE_COMMIT_HOME = 'D:\pre_commit_cache'
+New-Item -ItemType Directory -Force -Path $env:HF_HOME,$env:PIP_CACHE_DIR | Out-Null
+$env:TEMP = $env:TMP = $env:PIP_CACHE_DIR
+py -3.12 -m venv backend\.venv
+.\backend\.venv\Scripts\Activate.ps1
+python -m pip install --no-cache-dir -r backend/requirements-dev.txt
+pre-commit install
+if (!(Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Before first startup, set a private random POSTGRES_PASSWORD in the root .env.
+If port 5432 is unavailable, set POSTGRES_PORT=15432. The database files persist
+in data/postgres. Changing credentials later in .env will not update existing roles.
+
+## Run
+
+```powershell
+docker compose up -d --wait
+Set-Location backend
+.\.venv\Scripts\Activate.ps1
+python -m app.init_db
+python -m uvicorn app.main:app --reload
+```
+
+Open [the health endpoint](http://127.0.0.1:8000/health) for `{"status":"ok"}`.
+Stop the API with Ctrl+C. Run `docker compose stop` to stop Postgres.
+
+## Verify
+
+From the repo root with the environment active, run `pytest -m "not integration"`
+offline or `pytest` with the initialized database. Run `pre-commit run --all-files`
+for lint and formatting checks.
+
+See [progress](PROGRESS.md) and [Day 1 concepts](docs/concepts/day1.md).
