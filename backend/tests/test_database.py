@@ -10,6 +10,14 @@ def test_database_schema() -> None:
 
     with engine.connect() as connection:
         assert connection.scalar(text("SELECT 1 FROM pg_extension WHERE extname = 'vector'"))
+        column = connection.execute(
+            text("""
+            SELECT format_type(atttypid, atttypmod), attnotnull
+            FROM pg_attribute
+            WHERE attrelid = 'tracks'::regclass AND attname = 'embedding'
+        """)
+        ).one()
+        assert tuple(column) == ("vector(384)", False)
         schema = inspect(connection)
         assert schema.get_pk_constraint("tracks")["constrained_columns"] == ["id"]
         assert any(
