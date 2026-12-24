@@ -58,3 +58,9 @@ The most common known genres were Rock (13,560), Experimental (10,289),
 Electronic (9,061) and Hip-Hop (3,442). For 40,832 tracks, the planned search
 document has only title and artist as useful signals. Avoid inferring mood
 from missing metadata.
+
+## Missing licenses
+
+87 of the 103,019 retained tracks have blank license text in the source.
+The loader preserves those blanks. A non-null column alone does not imply
+that every track has a known license.
