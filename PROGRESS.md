@@ -1,9 +1,10 @@
 # Sonar progress
 
-- Done - Day 1 API and database foundations. Day 2 reader, cleaner,
-  deterministic split, bulk import and catalog summary. All 14 tests passed,
-  including a repeat import of 1,001 synthetic tracks in a temporary table.
-- In progress - Day 2 validation against the original FMA metadata.
-- Known issues - Awaiting data/raw/tracks.csv. Local Postgres uses port 15432.
-- Next - Run the real import twice, compare catalog counts and record statistics
-  before merging Day 2. Wait for confirmation before Day 3.
+- Done - Day 1 foundations and Day 2 FMA import. Two runs and a database
+  restart retained 103,019 tracks. All 14 tests and Ruff passed.
+  See [catalog statistics](docs/data.md#verified-day-2-import).
+- In progress - Paused for Day 2 review.
+- Known issues - Windows bind mount writes failed during bulk loading. The
+  Docker-managed volume works and uses Docker Desktop disk space on C.
+  Local port is 15432. Genre and tags are both missing for 40,832 tracks.
+- Next - Day 3 semantic search after confirmation.
