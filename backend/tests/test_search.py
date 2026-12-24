@@ -85,3 +85,22 @@ def test_unavailable_model(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setitem(app.dependency_overrides, encoder_dependency, lambda: unavailable)
     response = request(q="quiet piano")
     assert response.status_code == 503 and "private details" not in response.text
+
+
+def test_default_limit_and_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    def default_lookup(vector: list[float], k: int) -> list[SearchHit]:
+        assert k == 10
+        return lookup(vector, 1)
+
+    monkeypatch.setitem(app.dependency_overrides, retriever_dependency, lambda: default_lookup)
+    response = request(q="quiet piano")
+    assert response.status_code == 200
+    assert response.json()["mode"] == "vector"
+
+
+def test_invalid_input_never_loads_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    def forbidden() -> None:
+        pytest.fail("validation must precede a model download")
+
+    monkeypatch.setitem(app.dependency_overrides, encoder_dependency, lambda: forbidden)
+    assert request(q="   ").status_code == 422
