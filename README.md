@@ -1,7 +1,7 @@
 # Sonar
 
-Sonar will help listeners find music by describing what they want to hear.
-Day 1 provides a FastAPI health check and a PostgreSQL 16 catalog with pgvector.
+Sonar searches music metadata with a local MiniLM encoder and PostgreSQL 16
+with pgvector. No audio files or LLM keys are required.
 
 ## Windows setup
 
@@ -11,12 +11,16 @@ for a fresh checkout. Repeat the environment assignments in new shells.
 ```powershell
 Set-Location D:\projects\sonar
 $env:HF_HOME = 'D:\hf_cache'
+$env:HF_HUB_CACHE = 'D:\hf_cache\hub'
+$env:TORCH_HOME = 'D:\torch_cache'
+$env:OMP_NUM_THREADS = $env:MKL_NUM_THREADS = '10'
 $env:PIP_CACHE_DIR = 'D:\pip_cache'
 $env:PRE_COMMIT_HOME = 'D:\pre_commit_cache'
 New-Item -ItemType Directory -Force -Path $env:HF_HOME,$env:PIP_CACHE_DIR | Out-Null
 $env:TEMP = $env:TMP = $env:PIP_CACHE_DIR
 py -3.12 -m venv backend\.venv
 .\backend\.venv\Scripts\Activate.ps1
+python -m pip install --no-cache-dir torch==2.16.0+cpu --index-url https://download.pytorch.org/whl/cpu
 python -m pip install --no-cache-dir -r backend/requirements-dev.txt
 pre-commit install
 if (!(Test-Path .env)) { Copy-Item .env.example .env }
