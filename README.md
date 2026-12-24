@@ -23,8 +23,13 @@ if (!(Test-Path .env)) { Copy-Item .env.example .env }
 ```
 
 Before first startup, set a private random POSTGRES_PASSWORD in the root .env.
-If port 5432 is unavailable, set POSTGRES_PORT=15432. The database files persist
-in data/postgres. Changing credentials later in .env will not update existing roles.
+If port 5432 is unavailable, set POSTGRES_PORT=15432. Postgres stores files in the
+Docker-managed postgres_data volume inside Docker Desktop's virtual disk.
+Changing credentials in .env later will not update existing roles.
+
+If upgrading from the original Windows bind mount, the new volume starts empty.
+Existing data/postgres files remain untouched. Back up any custom data before
+switching and restore it separately, or reimport the FMA catalog from CSV.
 
 ## Run
 

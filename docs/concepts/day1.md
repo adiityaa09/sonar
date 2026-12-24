@@ -5,8 +5,8 @@ FastAPI maps an HTTP method and path to a Python function. A GET request to
 even when Postgres is offline. The unit test sends a request directly to the
 application in memory, so it needs no server or network.
 
-Docker Compose starts Postgres with pgvector available. A bind mount keeps
-database files on D even if the container is replaced. The host port can
+Docker Compose starts Postgres with pgvector available. A named volume keeps
+database files when the container is replaced. The host port can
 change while the container continues listening on 5432.
 
 Pydantic Settings reads the root .env and checks types before the app connects.
