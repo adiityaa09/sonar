@@ -1,6 +1,7 @@
 import os
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 from typing import Protocol
 
 import numpy as np
@@ -39,8 +40,17 @@ def encode(encoder: Encoder, texts: list[str]) -> Vectors:
     return vectors
 
 
-@lru_cache(maxsize=1)
+_load_lock = Lock()
+
+
 def get_encoder() -> Encoder:
+    # Concurrent cold requests can otherwise load multiple copies before caching.
+    with _load_lock:
+        return _load_encoder()
+
+
+@lru_cache(maxsize=1)
+def _load_encoder() -> Encoder:
     # Set cache paths before importing the Hub or Transformers.
     home = Path(os.environ.setdefault("HF_HOME", r"D:\hf_cache"))
     os.environ["HF_HUB_CACHE"] = str(home / "hub")
@@ -63,7 +73,12 @@ def get_encoder() -> Encoder:
     ]
     path = home / "hub" / ("models--" + MODEL.replace("/", "--")) / "snapshots" / REVISION
     if not all((path / name).is_file() for name in files):
-        snapshot_download(
-            repo_id=MODEL, revision=REVISION, cache_dir=str(home / "hub"), allow_patterns=files
+        path = Path(
+            snapshot_download(
+                repo_id=MODEL,
+                revision=REVISION,
+                cache_dir=str(home / "hub"),
+                allow_patterns=files,
+            )
         )
     return SentenceTransformer(str(path), device="cpu", local_files_only=True)
