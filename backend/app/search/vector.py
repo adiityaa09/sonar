@@ -7,6 +7,8 @@ from app.models import Track
 
 def nearest(session: Session, vector: list[float], k: int) -> list[SearchHit]:
     distance = Track.embedding.cosine_distance(vector)
+    # Trade a few milliseconds for closer agreement with exhaustive cosine search.
+    session.execute(text("SET LOCAL hnsw.ef_search = 200"))
     # HNSW applies the split filter after scanning. Continue until k matches are found.
     session.execute(text("SET LOCAL hnsw.iterative_scan = 'strict_order'"))
     stmt = (
