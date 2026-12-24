@@ -1,5 +1,6 @@
 from typing import Literal
 
+from pgvector.sqlalchemy import Vector
 from sqlalchemy import CheckConstraint, Text
 from sqlalchemy.dialects.postgresql import ARRAY
 from sqlalchemy.orm import Mapped, mapped_column
@@ -21,3 +22,4 @@ class Track(Base):
     duration: Mapped[int]  # Seconds
     license: Mapped[str]
     split: Mapped[Literal["train", "test"]] = mapped_column(Text)
+    embedding: Mapped[list[float] | None] = mapped_column(Vector(384))

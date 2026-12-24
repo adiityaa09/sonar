@@ -4,3 +4,8 @@ pydantic-settings>=2.6,<3
 SQLAlchemy>=2.0,<2.1
 psycopg[binary]>=3.2,<4
 pandas>=2.2,<4
+# Install the CPU build first as described in README.md.
+torch==2.16.0+cpu
+sentence-transformers==6.3.0
+pgvector==0.5.1
+numpy>=1.26,<3
