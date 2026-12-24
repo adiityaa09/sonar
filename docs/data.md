@@ -39,3 +39,22 @@ are skipped, so a rerun of the same file preserves rows and split assignments.
 This is an initial import, not a sync. Changed or removed records in a newer
 snapshot require separate handling. The summary covers the whole stored catalog
 and reports the ten most frequent genres and the fraction with nonempty tags.
+
+## Verified Day 2 import
+
+The original FMA snapshot contained 106,574 records. We skipped one incomplete
+record and 3,554 duplicate title and artist pairs. Two imports produced the
+same row counts and aggregate row checksum. A restart retained all 103,019 tracks.
+
+| Measure | Tracks |
+| --- | ---: |
+| Train | 82,479 |
+| Held-out test | 20,540 |
+| At least one tag | 22,670 (22.0%) |
+| Missing top genre | 55,121 |
+| Missing both genre and tags | 40,832 (39.6%) |
+
+The most common known genres were Rock (13,560), Experimental (10,289),
+Electronic (9,061) and Hip-Hop (3,442). For 40,832 tracks, the planned search
+document has only title and artist as useful signals. Avoid inferring mood
+from missing metadata.
