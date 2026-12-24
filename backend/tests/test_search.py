@@ -1,0 +1,87 @@
+import asyncio
+
+import numpy as np
+import pytest
+from httpx import ASGITransport, AsyncClient, Response
+
+from app.api.schemas import SearchHit
+from app.api.search import encoder_dependency, retriever_dependency
+from app.main import app
+from app.search.embedder import Vectors
+
+
+class FakeEncoder:
+    def encode(self, sentences: list[str], **kwargs: object) -> Vectors:
+        assert sentences == ["quiet piano"]
+        return np.eye(1, 384, dtype=np.float32)
+
+
+def lookup(vector: list[float], k: int) -> list[SearchHit]:
+    assert len(vector) == 384 and vector[0] == 1
+    assert k == 1
+    return [
+        SearchHit(
+            id=1,
+            source_id=2,
+            title="Sky",
+            artist="Duo",
+            album=None,
+            genre="unknown",
+            tags=[],
+            duration=90,
+            license="",
+            score=0.75,
+        )
+    ]
+
+
+def request(**params: str) -> Response:
+    async def fetch() -> Response:
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            return await c.get("/search", params=params)
+
+    return asyncio.run(fetch())
+
+
+@pytest.fixture(autouse=True)
+def fake_services(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(app.dependency_overrides, encoder_dependency, lambda: FakeEncoder)
+    monkeypatch.setitem(app.dependency_overrides, retriever_dependency, lambda: lookup)
+
+
+def test_vector_search() -> None:
+    response = request(q=" quiet piano ", k="1", mode="vector")
+    assert response.status_code == 200
+    data = response.json()
+    assert data["query"] == "quiet piano" and data["mode"] == "vector"
+    assert data["results"][0]["score"] == 0.75
+    assert "embedding" not in data["results"][0]
+
+
+@pytest.mark.parametrize(
+    "params",
+    [
+        {},
+        {"q": " "},
+        {"q": "x", "k": "0"},
+        {"q": "x", "k": "101"},
+        {"q": "x", "mode": "hybrid"},
+        {"q": "a" * 1001},
+    ],
+)
+def test_invalid_request(params: dict[str, str]) -> None:
+    assert request(**params).status_code == 422
+
+
+def test_catalog_unavailable(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setitem(app.dependency_overrides, retriever_dependency, lambda: lambda v, k: [])
+    assert request(q="quiet piano").status_code == 503
+
+
+def test_unavailable_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unavailable() -> None:
+        raise OSError("private details")
+
+    monkeypatch.setitem(app.dependency_overrides, encoder_dependency, lambda: unavailable)
+    response = request(q="quiet piano")
+    assert response.status_code == 503 and "private details" not in response.text
