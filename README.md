@@ -42,11 +42,40 @@ docker compose up -d --wait
 Set-Location backend
 .\.venv\Scripts\Activate.ps1
 python -m app.init_db
+# Put the original FMA tracks.csv in data/raw at the repo root before ingestion.
+python -m app.ingest
+python -m app.ingest.embed
+python -m app.search.index
 python -m uvicorn app.main:app --reload
 ```
 
 Open [the health endpoint](http://127.0.0.1:8000/health) for `{"status":"ok"}`.
 Stop the API with Ctrl+C. Run `docker compose stop` to stop Postgres.
+
+## Vector search
+
+Open [a sample search](http://127.0.0.1:8000/search?q=quiet%20piano&k=10&mode=vector)
+or run this from a second PowerShell window.
+
+```powershell
+$response = Invoke-RestMethod 'http://127.0.0.1:8000/search?q=quiet%20piano&k=10&mode=vector'
+$response.results | Select-Object title,artist,genre,score
+```
+
+The endpoint accepts 1 to 100 results (default 10) and a nonblank query up to
+1,000 characters. Scores are cosine similarities. The development API searches
+only the training partition. See [Day 3 concepts](docs/concepts/day3.md).
+
+For an existing Day 2 database, install the new dependencies and run init_db,
+embed and index from the backend directory. Skip the CSV import. Initialization
+preserves existing rows. The first embedding run requires internet access to
+cache the public MiniLM snapshot. The first search in a new server process
+loads that model into memory. Later requests reuse it.
+
+If interrupted, run `python -m app.ingest.embed` again. Only missing vectors
+are computed. Build the index after completion. Keep the pinned model revision
+and document format fixed across restarts. Changing either requires re-embedding
+the catalog before querying. For ordinary restarts use Compose and Uvicorn alone.
 
 ## Verify
 
