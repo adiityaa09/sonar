@@ -36,3 +36,28 @@ def test_keyword_fields_and_web_syntax() -> None:
         session.execute(text("UPDATE tracks SET tags=ARRAY['flute'] WHERE id=1"))
         assert ids("piano") == []
         assert ids("flute") == [1]
+
+
+@pytest.mark.integration
+def test_generated_column_and_gin_index() -> None:
+    from sqlalchemy import text
+
+    from app.db import engine
+
+    with engine.connect() as connection:
+        generated = connection.execute(
+            text("""
+            SELECT format_type(atttypid, atttypmod), attgenerated
+            FROM pg_attribute
+            WHERE attrelid = 'tracks'::regclass AND attname = 'search_vector'
+        """)
+        ).one()
+        assert tuple(generated) == ("tsvector", "s")
+        index = connection.scalar(
+            text("""
+            SELECT pg_get_indexdef(indexrelid) FROM pg_index
+            WHERE indrelid='tracks'::regclass AND indisvalid
+            AND indexrelid='tracks_search_gin_idx'::regclass
+        """)
+        )
+        assert "USING gin (search_vector)" in index
