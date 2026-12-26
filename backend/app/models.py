@@ -1,11 +1,16 @@
 from typing import Literal
 
 from pgvector.sqlalchemy import Vector
-from sqlalchemy import CheckConstraint, Text
-from sqlalchemy.dialects.postgresql import ARRAY
+from sqlalchemy import CheckConstraint, Computed, Text
+from sqlalchemy.dialects.postgresql import ARRAY, TSVECTOR
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db import Base
+
+SEARCH_EXPRESSION = (
+    "to_tsvector('simple', title || ' ' || artist || ' ' || genre || ' ' || "
+    "sonar_join_tags(tags))"
+)
 
 
 class Track(Base):
@@ -23,3 +28,6 @@ class Track(Base):
     license: Mapped[str]
     split: Mapped[Literal["train", "test"]] = mapped_column(Text)
     embedding: Mapped[list[float] | None] = mapped_column(Vector(384))
+    search_vector: Mapped[str] = mapped_column(
+        TSVECTOR, Computed(SEARCH_EXPRESSION, persisted=True), deferred=True
+    )
