@@ -16,7 +16,10 @@ class SearchHit(BaseModel):
     score: float
 
 
+SearchMode = Literal["vector", "keyword", "hybrid"]
+
+
 class SearchResponse(BaseModel):
     query: str
-    mode: Literal["vector"]
+    mode: SearchMode
     results: list[SearchHit]

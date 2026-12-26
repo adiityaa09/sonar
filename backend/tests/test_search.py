@@ -65,7 +65,7 @@ def test_vector_search() -> None:
         {"q": " "},
         {"q": "x", "k": "0"},
         {"q": "x", "k": "101"},
-        {"q": "x", "mode": "hybrid"},
+        {"q": "x", "mode": "invalid"},
         {"q": "a" * 1001},
     ],
 )
