@@ -5,7 +5,7 @@ import pytest
 from httpx import ASGITransport, AsyncClient, Response
 
 from app.api.schemas import SearchHit
-from app.api.search import encoder_dependency, retriever_dependency
+from app.api.search import encoder_dependency, keyword_dependency, retriever_dependency
 from app.main import app
 from app.search.embedder import Vectors
 
@@ -45,6 +45,12 @@ def request(**params: str) -> Response:
 
 @pytest.fixture(autouse=True)
 def fake_services(monkeypatch: pytest.MonkeyPatch) -> None:
+    def unexpected_keyword(query: str, k: int) -> None:
+        pytest.fail("vector mode must skip keyword retrieval")
+
+    monkeypatch.setitem(
+        app.dependency_overrides, keyword_dependency, lambda: unexpected_keyword
+    )
     monkeypatch.setitem(app.dependency_overrides, encoder_dependency, lambda: FakeEncoder)
     monkeypatch.setitem(app.dependency_overrides, retriever_dependency, lambda: lookup)
 
@@ -65,7 +71,7 @@ def test_vector_search() -> None:
         {"q": " "},
         {"q": "x", "k": "0"},
         {"q": "x", "k": "101"},
-        {"q": "x", "mode": "hybrid"},
+        {"q": "x", "mode": "invalid"},
         {"q": "a" * 1001},
     ],
 )
@@ -104,3 +110,38 @@ def test_invalid_input_never_loads_model(monkeypatch: pytest.MonkeyPatch) -> Non
 
     monkeypatch.setitem(app.dependency_overrides, encoder_dependency, lambda: forbidden)
     assert request(q="   ").status_code == 422
+
+
+def test_keyword_no_match_skips_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    def forbidden() -> None:
+        pytest.fail("keyword mode must skip the encoder")
+
+    def no_matches(query: str, k: int) -> list[SearchHit]:
+        assert query == "missing" and k == 3
+        return []
+
+    monkeypatch.setitem(app.dependency_overrides, encoder_dependency, lambda: forbidden)
+    monkeypatch.setitem(app.dependency_overrides, keyword_dependency, lambda: no_matches)
+    response = request(q=" missing ", mode="keyword", k="3")
+    assert response.status_code == 200
+    assert response.json() == {"query": "missing", "mode": "keyword", "results": []}
+
+
+@pytest.mark.parametrize("overlap", [True, False])
+def test_hybrid_candidate_depth(monkeypatch: pytest.MonkeyPatch, overlap: bool) -> None:
+    def lexical(query: str, k: int) -> list[SearchHit]:
+        assert k == 50 and query == "quiet piano"
+        return lookup([1.0] + [0.0] * 383, 1) if overlap else []
+
+    def semantic(vector: list[float], k: int) -> list[SearchHit]:
+        assert k == 50
+        return lookup(vector, 1)
+
+    monkeypatch.setitem(app.dependency_overrides, keyword_dependency, lambda: lexical)
+    monkeypatch.setitem(app.dependency_overrides, retriever_dependency, lambda: semantic)
+    response = request(q="quiet piano", mode="hybrid", k="1")
+    assert response.status_code == 200
+    assert response.json()["mode"] == "hybrid"
+    hits = response.json()["results"]
+    assert len(hits) == 1
+    assert hits[0]["score"] == pytest.approx((2 if overlap else 1) / 61)

@@ -16,7 +16,12 @@ def test_resume_skips_completed_rows() -> None:
             return np.eye(1, 384, dtype=np.float32)
 
     with SessionLocal() as session:
-        session.execute(text("CREATE TEMP TABLE tracks (LIKE public.tracks) ON COMMIT DROP"))
+        session.execute(
+            text(
+                "CREATE TEMP TABLE tracks (LIKE public.tracks INCLUDING GENERATED)"
+                " ON COMMIT DROP"
+            )
+        )
         session.execute(
             text("""
             INSERT INTO tracks (id,source_id,title,artist,genre,tags,duration,license,split)

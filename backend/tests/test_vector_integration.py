@@ -12,7 +12,12 @@ def test_cosine_order_and_holdout() -> None:
     x = [1.0, 0.0] + [0.0] * 382
     y = [0.0, 1.0] + [0.0] * 382
     with SessionLocal() as session:
-        session.execute(text("CREATE TEMP TABLE tracks (LIKE public.tracks) ON COMMIT DROP"))
+        session.execute(
+            text(
+                "CREATE TEMP TABLE tracks (LIKE public.tracks INCLUDING GENERATED)"
+                " ON COMMIT DROP"
+            )
+        )
         for i, vector in enumerate([y, x, x, None], start=1):
             session.add(
                 Track(
