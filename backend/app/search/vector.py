@@ -3,6 +3,7 @@ from sqlalchemy.orm import Session
 
 from app.api.schemas import SearchHit
 from app.models import Track
+from app.search.fields import HIT_FIELDS
 
 
 def nearest(session: Session, vector: list[float], k: int) -> list[SearchHit]:
@@ -13,15 +14,7 @@ def nearest(session: Session, vector: list[float], k: int) -> list[SearchHit]:
     session.execute(text("SET LOCAL hnsw.iterative_scan = 'strict_order'"))
     stmt = (
         select(
-            Track.id,
-            Track.source_id,
-            Track.title,
-            Track.artist,
-            Track.album,
-            Track.genre,
-            Track.tags,
-            Track.duration,
-            Track.license,
+            *HIT_FIELDS,
             (1 - distance).label("score"),
         )
         .where(Track.split == "train", Track.embedding.is_not(None))
