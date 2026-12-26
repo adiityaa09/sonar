@@ -52,7 +52,23 @@ python -m uvicorn app.main:app --reload
 Open [the health endpoint](http://127.0.0.1:8000/health) for `{"status":"ok"}`.
 Stop the API with Ctrl+C. Run `docker compose stop` to stop Postgres.
 
-## Vector search
+## Search modes
+
+For a Day 3 catalog, run `python -m app.init_db` from backend once before
+starting Uvicorn. The upgrade adds the generated full-text column and GIN index
+without rerunning ingestion or embedding. It can lock the table during the upgrade.
+
+| Mode | Example | Score |
+| --- | --- | --- |
+| keyword | [piano OR guitar](http://127.0.0.1:8000/search?q=piano%20OR%20guitar&mode=keyword) | PostgreSQL ts_rank |
+| vector (default) | [quiet piano](http://127.0.0.1:8000/search?q=quiet%20piano&mode=vector) | Cosine similarity |
+| hybrid | [piano](http://127.0.0.1:8000/search?q=piano&mode=hybrid) | Reciprocal rank fusion |
+
+Keyword mode runs without MiniLM. Its web syntax applies only to the keyword
+branch. Hybrid sends the original text to MiniLM, so keyword exclusions do
+not filter semantic results. The top 50 from each list are combined before
+applying k. Overlap can leave fewer than k unique hits. Scores are specific
+to each mode. See [Day 4 concepts](docs/concepts/day4.md).
 
 Open [a sample search](http://127.0.0.1:8000/search?q=quiet%20piano&k=10&mode=vector)
 or run this from a second PowerShell window.
@@ -63,13 +79,13 @@ $response.results | Select-Object title,artist,genre,score
 ```
 
 The endpoint accepts 1 to 100 results (default 10) and a nonblank query up to
-1,000 characters. Scores are cosine similarities. The development API searches
+1,000 characters. The development API searches
 only the training partition. See [Day 3 concepts](docs/concepts/day3.md).
 
 For an existing Day 2 database, install the new dependencies and run init_db,
 embed and index from the backend directory. Skip the CSV import. Initialization
 preserves existing rows. The first embedding run requires internet access to
-cache the public MiniLM snapshot. The first search in a new server process
+cache the public MiniLM snapshot. The first vector or hybrid request in a new server process
 loads that model into memory. Later requests reuse it.
 
 If interrupted, run `python -m app.ingest.embed` again. Only missing vectors
