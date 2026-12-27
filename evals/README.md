@@ -29,7 +29,9 @@ Choose 200 test IDs by ascending SHA-256 of `sonar-v1/{source_id}` from the
 1,653 tracks with tags and a known top genre. This favors well-described tracks.
 Qwen sees only genre and up to 12 tags. We reject duplicates and normalized
 whole-word overlap with any source tag or genre. Matching words from unrelated
-tracks are allowed. A different generation seed retries rejected requests for
+tracks are allowed. Decoding suppresses initial tokens of forbidden words and checks the final
+request again. This can also suppress unrelated words with shared prefixes.
+A different generation seed retries rejected requests for
 the same source. No source is replaced to improve retrieval scores.
 
 Keep `queries_synthetic.jsonl` and `cache/` locally. Successful runs reuse the
@@ -51,6 +53,22 @@ can be equally good answers. Rare or zero keyword hits are plausible because
 generation deliberately bans exact descriptive words and PostgreSQL usually
 requires all unquoted terms. Keep the evaluation fixed and use separate
 training-side examples for development. Never tune with these held-out queries.
+
+## Day 5 verification
+
+The initial unconstrained pass failed the verbatim-word rule on every request.
+After testing token suppression on invented examples, we applied it to the
+same prompts and sources before scoring. All 200 final queries and source IDs
+are unique, with no forbidden word overlap. There was no human quality review.
+Token suppression cannot guarantee that a paraphrase sounds natural.
+
+Two runs gave identical aggregate JSON. Only 4 of 200 requests produced any
+keyword candidates (150 matches in total). None recovered their labeled source
+in the returned ranking. Thus hybrid often shares the first 50 vector results
+but loses the vector-only tail. This affects reciprocal rank beyond 50.
+
+Manual results are written to evals/results/manual.json and docs/results_manual.md.
+
 
 
 ## Manual judgments
