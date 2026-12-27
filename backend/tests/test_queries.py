@@ -32,7 +32,8 @@ def test_sample() -> None:
 def test_cache(tmp_path: Path) -> None:
     calls = []
 
-    def fake(prompt: str, seed: int) -> str:
+    def fake(prompt: str, seed: int, forbidden: set[str]) -> str:
+        assert "guitar" in forbidden
         calls.append(seed)
         return "A guitar solo for dinner" if len(calls) == 1 else "Soft strings for a rainy day"
 

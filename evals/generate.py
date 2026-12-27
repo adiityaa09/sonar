@@ -6,10 +6,10 @@ from pathlib import Path
 
 from evals.local import CHECKSUM, WORKERS, complete, local_server
 from evals.queries import ROOT, SYNTHETIC, Query, read_queries
-from evals.sampling import Source, acceptable, prompt, sample_sources
+from evals.sampling import Source, acceptable, prompt, sample_sources, words
 
 CACHE = ROOT / "cache"
-Generator = Callable[[str, int], str]
+Generator = Callable[[str, int, set[str]], str]
 
 
 def held_out_sample() -> list[Source]:
@@ -30,11 +30,11 @@ def held_out_sample() -> list[Source]:
 def candidate(source: Source, generate: Generator, cache: Path, attempt: int) -> str:
     instruction = prompt(source)
     seed = source.source_id * 100 + attempt
-    key = hashlib.sha256(f"{CHECKSUM}/b13735/v1/{seed}/{instruction}".encode()).hexdigest()
+    key = hashlib.sha256(f"{CHECKSUM}/b13735/v2/{seed}/{instruction}".encode()).hexdigest()
     path = cache / f"{key}.json"
     if path.exists():
         return json.loads(path.read_text(encoding="utf-8"))
-    answer = generate(instruction, seed)
+    answer = generate(instruction, seed, words(" ".join((source.genre, *source.tags))))
     tmp = path.with_suffix(".tmp")
     tmp.write_text(json.dumps(answer), encoding="utf-8")
     tmp.replace(path)
@@ -80,7 +80,9 @@ def main() -> None:
         print("Reusing verified synthetic queries")
         return
     with local_server() as client:
-        rows = build(sources, lambda request, seed: complete(client, request, seed), CACHE)
+        rows = build(
+            sources, lambda req, seed, banned: complete(client, req, seed, banned), CACHE
+        )
     validate(rows, sources)
     tmp = CACHE / "pending.jsonl"
     tmp.write_text("".join(row.model_dump_json() + "\n" for row in rows), encoding="utf-8")
