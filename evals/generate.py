@@ -59,8 +59,8 @@ def build(sources: list[Source], generate: Generator, cache: Path) -> list[Query
                         query=answer, relevant_source_ids=[source.source_id]
                     )
                     used.add(answer.casefold())
-                if len(accepted) % 25 == 0 and len(accepted) > 0:
-                    print(f"Accepted {len(accepted)}/{len(sources)}", flush=True)
+                    if len(accepted) % 25 == 0:
+                        print(f"Accepted {len(accepted)}/{len(sources)}", flush=True)
             print(f"Pass {attempt + 1}: {len(accepted)} accepted", flush=True)
     if len(accepted) != len(sources):
         raise ValueError("Query validation incomplete. Cached responses retained.")

@@ -50,3 +50,28 @@ def test_unlabeled_manual_query(tmp_path: Path) -> None:
     path.write_text('{"query":"test","relevant_source_ids":[]}')
     with pytest.raises(ValueError):
         read_queries(path)
+
+
+def test_decoding_suppresses_initial_tokens_only() -> None:
+    import httpx
+
+    from evals.local import block_tokens
+
+    def tokenize(request: httpx.Request) -> httpx.Response:
+        assert request.url.path == "/tokenize"
+        return httpx.Response(
+            200,
+            json={
+                "tokens": [
+                    {"piece": "rock", "id": 1},
+                    {"piece": "\n", "id": 2},
+                    {"piece": " Gui", "id": 3},
+                    {"piece": "tar", "id": 4},
+                ]
+            },
+        )
+
+    with httpx.Client(
+        base_url="http://local", transport=httpx.MockTransport(tokenize)
+    ) as client:
+        assert block_tokens(client, {"rock", "guitar"}) == {"1": -100, "3": -100}
