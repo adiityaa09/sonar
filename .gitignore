@@ -26,3 +26,8 @@ data/*
 models/
 .cache/
 *.log
+
+# Local evaluation prompts and generated query sets
+evals/cache/
+evals/queries_synthetic.jsonl
+evals/queries_manual.jsonl

@@ -1,13 +1,13 @@
 # Sonar progress
 
-- Done - Days 1 to 3 established the [catalog](docs/data.md) and
-  [semantic search](docs/semantic-search.md). Day 4 added indexed keyword
-  search and [hybrid fusion](docs/concepts/day4.md). All 44 tests passed,
-  including 37 offline tests. The upgrade preserved all 103,019 embeddings.
-  A live piano query produced 98 unique training tracks from two lists of
-  50. Independent calculations matched their scores and order.
-- In progress - Paused for Day 4 review.
-- Known issues - First vector or hybrid request loads MiniLM. Genre and tags
-  are both missing for 40,832 tracks. 87 licenses are blank. PostgreSQL uses
-  Docker storage on C and local port 15432. Project and model cache are on D.
-- Next - Day 5 evaluation after confirmation. Relevance remains unmeasured.
+- Done - Days 1 to 4 built the catalog and three retrieval modes. Day 5
+  generated 200 local Qwen queries and scored 20,540 held-out tracks twice
+  with identical [results](docs/results.md). Vector and hybrid each achieved
+  5% Recall@10. See [evaluation notes](evals/README.md) for limitations.
+- In progress - Paused for Day 5 review. Manual evaluation awaits the
+  author's independent judgments. The empty template contains no labels.
+- Known issues - Only 4 synthetic requests produced keyword candidates.
+  Labels recognize only the originating track. 40,832 catalog records have
+  neither genre nor tags and 87 licenses are blank. PostgreSQL uses Docker
+  storage on C and local port 15432. Project and model caches are on D.
+- Next - Day 6 grounded explanations after confirmation.

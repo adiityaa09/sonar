@@ -37,3 +37,4 @@ def test_cosine_order_and_holdout() -> None:
         assert [hit.source_id for hit in hits] == [2, 1]
         assert [hit.score for hit in hits] == pytest.approx([1, 0])
         assert len(nearest(session, x, 1)) == 1
+        assert [r.id for r in nearest(session, x, 10, split="test")] == [3]
