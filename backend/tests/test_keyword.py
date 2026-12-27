@@ -33,6 +33,8 @@ def test_keyword_fields_and_web_syntax() -> None:
         assert set(ids("nova OR rock")) == {1, 2}
         assert ids("?!") == []
         assert ids("blue") == [1, 2]
+        held_out = keyword_search(session, "blue", 10, split="test")
+        assert [r.id for r in held_out] == [3]
         session.execute(text("UPDATE tracks SET tags=ARRAY['flute'] WHERE id=1"))
         assert ids("piano") == []
         assert ids("flute") == [1]
