@@ -1,0 +1,35 @@
+{
+  "dataset": "synthetic",
+  "query_sha256": "2282ca0ae9fa1a26286e656b3dc488628d095e4f2ab102a2811a54161f533df2",
+  "split": "test",
+  "retrieval_depth": 100,
+  "rrf_candidates": 50,
+  "encoder": "sentence-transformers/all-MiniLM-L6-v2",
+  "encoder_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+  "queries": 200,
+  "corpus_size": 20540,
+  "metrics": {
+    "keyword": {
+      "Recall@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0
+    },
+    "vector": {
+      "Recall@10": 0.05,
+      "MRR": 0.034263380212949744,
+      "nDCG@10": 0.03317967575399271
+    },
+    "hybrid": {
+      "Recall@10": 0.05,
+      "MRR": 0.03310717159824303,
+      "nDCG@10": 0.03317967575399271
+    }
+  },
+  "queries_with_top_10_hit": {
+    "keyword": 0,
+    "vector": 10,
+    "hybrid": 10
+  },
+  "generator": "qwen2.5-1.5b-instruct-q4_k_m.gguf",
+  "generator_sha256": "6a1a2eb6d15622bf3c96857206351ba97e1af16c30d7a74ee38970e434e9407e"
+}
