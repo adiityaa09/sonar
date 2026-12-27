@@ -102,3 +102,10 @@ for lint and formatting checks.
 See [progress](PROGRESS.md) and [Day 1 concepts](docs/concepts/day1.md).
 
 See [FMA ingestion](docs/data.md) and [Day 2 concepts](docs/concepts/day2.md).
+
+## Evaluation
+
+See [baseline results](docs/results.md), [reproduction instructions](evals/README.md)
+and [Day 5 concepts](docs/concepts/day5.md). The synthetic benchmark checks
+source-track recovery against 20,540 test tracks. It uses a separate offline
+runner so the public API continues to return training tracks only.
