@@ -31,3 +31,4 @@ models/
 evals/cache/
 evals/queries_synthetic.jsonl
 evals/queries_manual.jsonl
+frontend/.vite/
