@@ -2,7 +2,7 @@ from collections.abc import Sequence
 
 from sqlalchemy import text
 
-from app.search.embedder import encode, get_encoder
+from app.search.embedder import Encoder, encode, get_encoder
 from app.search.fusion import reciprocal_rank_fusion
 from evals.metrics import aggregate, score
 from evals.queries import Query
@@ -11,7 +11,7 @@ DEPTH = 100
 MODES = ("keyword", "vector", "hybrid")
 
 
-def evaluate(cases: Sequence[Query]) -> dict:
+def evaluate(cases: Sequence[Query], *, encoder: Encoder | None = None) -> dict:
     from app.db import SessionLocal
     from app.search.keyword import keyword_search
     from app.search.vector import nearest
@@ -29,7 +29,9 @@ def evaluate(cases: Sequence[Query]) -> dict:
     if not cases or any(not set(case.relevant_source_ids) <= allowed for case in cases):
         raise ValueError("All judgments must refer to held-out source IDs")
 
-    vectors = encode(get_encoder(), [case.query for case in cases])
+    vectors = encode(
+        encoder if encoder is not None else get_encoder(), [case.query for case in cases]
+    )
     scores: dict[str, list[dict[str, float]]] = {mode: [] for mode in MODES}
     for case, vector in zip(cases, vectors, strict=True):
         with SessionLocal() as db:
