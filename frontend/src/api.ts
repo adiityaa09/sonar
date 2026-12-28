@@ -2,6 +2,7 @@ export type Mode = 'hybrid' | 'vector' | 'keyword'
 export type Options = { q: string; mode: Mode; explain: boolean }
 export type Track = {
   id: number
+  source_id: number
   title: string
   artist: string
   album: string | null
