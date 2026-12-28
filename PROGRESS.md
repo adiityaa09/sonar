@@ -1,16 +1,16 @@
 # Sonar progress
 
-- Done - Days 1 to 5 built the catalog, three search modes and [baselines](docs/results.md).
-  Day 6 added [optional explanations](docs/concepts/day6.md) via local Qwen,
-  checked citations, disk caching, retries and a per-worker request limit.
-  All 75 tests passed, including 68 offline tests. Ruff passed.
-- Verification - Three live requests for piano (one per mode, k=3) preserved
-  ranking and scores. Five results used Qwen and four used catalog fallbacks.
-  The sixth explained request was rate limited. Plain search still returned 200.
-- In progress - Paused for Day 6 review. Manual evaluation awaits user judgments.
-- Known issues - Validation checks structured citations only. Cold CPU inference
-  can take seconds. Genre and tags are both missing for 40,832 tracks and 87
-  licenses are blank. PostgreSQL uses Docker storage on C and port 15432.
-  Project, models and caches are on D.
-- Next - Day 7 React UI, restricted development CORS, CI and final review
-  after confirmation.
+- Done - Day 7 adds the React and TypeScript interface, local CORS and
+  [automated checks](https://github.com/adiityaa09/sonar/actions). Phase 1
+  implementation is complete. See [setup](README.md), [Day 7 notes](docs/concepts/day7.md)
+  and [baseline results](docs/results.md).
+- Verification - Chrome exercised all modes, ten explained cards, empty results,
+  mobile layout and simulated throttling. GitHub Actions passed for the branch.
+  The history scan found only type declarations and test fixtures among
+  credential-pattern matches. Raw data, model weights and real keys stay local.
+- In progress - Manual relevance evaluation awaits the author's [judgments](evals/README.md).
+- Known issues - Synthetic queries favor records with richer metadata. First
+  local inference can take seconds. Citation validation checks fields only.
+  PostgreSQL uses Docker storage on C and port 15432. Project and model caches
+  are on D. Audio playback is outside Phase 1.
+- Next - Review Phase 1. No model training or later-phase work has started.

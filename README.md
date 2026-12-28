@@ -1,11 +1,79 @@
 # Sonar
 
-Sonar searches music metadata with a local MiniLM encoder and PostgreSQL 16
-with pgvector. No audio files or LLM keys are required.
+Describe a listening moment, such as *quiet piano for a rainy afternoon*.
+Sonar ranks tracks from the Free Music Archive by words, meaning, or both.
+Optional explanations cite catalog genres and tags. All model inference
+runs on your machine. Sonar searches metadata and does not play audio.
 
-## Windows setup
+## Start an initialized checkout
 
-Start Docker Desktop. From PowerShell with Python 3.12 installed, run the following
+With Docker Desktop running, open two PowerShell terminals. In the first:
+
+```powershell
+Set-Location D:\projects\sonar
+docker compose up -d --wait
+$env:HF_HOME = 'D:\hf_cache'
+$env:OMP_NUM_THREADS = $env:MKL_NUM_THREADS = '10'
+Set-Location backend
+.\.venv\Scripts\python.exe -m uvicorn app.main:app
+```
+
+In the second:
+
+```powershell
+Set-Location D:\projects\sonar\frontend
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open [Sonar](http://127.0.0.1:5173). Use this exact origin for browser
+access. The interface defaults to Hybrid with Explain off. The API defaults
+to Vector. Turn on Explain before searching to see model or catalog notes.
+The interface requests ten hits. Abstract artwork is decorative.
+
+## Architecture
+
+```mermaid
+flowchart TD
+  CSV[FMA tracks.csv] --> ETL[Pandas cleaning and split]
+  ETL --> DB[(PostgreSQL 16 and pgvector)]
+  DB --> Docs[Search documents]
+  Docs --> MiniLM[MiniLM 384D]
+  MiniLM --> DB
+  UI[React and TypeScript] --> API[FastAPI search]
+  API --> K[Keyword via GIN]
+  API --> V[Vector via HNSW]
+  DB --> K
+  DB --> V
+  K --> R[Single ranking or reciprocal rank fusion]
+  V --> R
+  R --> Output[Ranked tracks]
+  R --> Explain[Optional local Qwen]
+  Explain --> Check[Citation validation or catalog fallback]
+  Check --> Output
+  Output --> UI
+  DB --> Eval[Offline held-out evaluation]
+```
+
+## Phase 1 baselines
+
+200 synthetic queries searched 20,540 held-out tracks. Each source track was
+the only known positive. MRR is measured within 100 returned hits.
+
+| Mode | Recall@10 | MRR | nDCG@10 |
+| --- | ---: | ---: | ---: |
+| Keyword | 0.000000 | 0.000000 | 0.000000 |
+| Vector | 0.050000 | 0.034263 | 0.033180 |
+| Hybrid | 0.050000 | 0.033107 | 0.033180 |
+
+Vector and hybrid each recovered ten sources in the top ten. Only four
+requests produced any keyword matches. The synthetic protocol blocks copied
+genre and tag words, which makes exact matching difficult. See the
+[full report](docs/results.md) and [methodology](evals/README.md).
+
+## First-time Windows setup
+
+Start Docker Desktop. Install Python 3.12 and Node.js 22.19 or newer. From PowerShell, run the following
 for a fresh checkout. Repeat the environment assignments in new shells.
 
 ```powershell
@@ -35,7 +103,10 @@ If upgrading from the original Windows bind mount, the new volume starts empty.
 Existing data/postgres files remain untouched. Back up any custom data before
 switching and restore it separately, or reimport the FMA catalog from CSV.
 
-## Run
+## Initialize the catalog
+
+Place the [FMA metadata](https://github.com/mdeff/fma#data) tracks.csv file in data/raw.
+Run the commands below, then start the frontend in the second terminal as shown above.
 
 ```powershell
 docker compose up -d --wait
@@ -143,3 +214,28 @@ Validation checks the citations. It cannot verify every word of generated prose.
   No prompts, keys, cache files or model weights belong in Git.
 
 See [Day 6 concepts](docs/concepts/day6.md).
+
+## Checks and limitations
+
+[GitHub Actions](https://github.com/adiityaa09/sonar/actions) runs Ruff,
+offline Python tests and the production frontend build on pushes and pull
+requests. Run `npm.cmd run build` from frontend to check TypeScript locally.
+See [Day 7 concepts](docs/concepts/day7.md).
+
+- The API searches 82,479 training tracks. 20,540 tracks remain reserved for
+  evaluation. GIN and HNSW index the full 103,019-track catalog.
+- 40,832 tracks lack both genre and tags. 87 have blank licenses. Metadata
+  can be incomplete and does not establish reuse rights.
+- Approximate retrieval can miss neighbors. The first local model request
+  may be slow. Generated prose can contain unsupported claims even when its
+  citation fields pass validation.
+- The baseline measures synthetic source recovery. Human judgments are pending.
+  Keep the local query file for future comparisons.
+
+## Next steps
+
+- Phase 2 will fine-tune text retrieval on training tracks and compare frozen baselines.
+- Phase 3 will explore audio representations and reranking.
+- Phase 4 will build a conversational discovery agent.
+
+These are future plans. Phase 1 includes no training, audio processing or deployment.
