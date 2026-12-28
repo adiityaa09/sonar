@@ -8,6 +8,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import httpx
+from pydantic import SecretStr
 
 HOME = Path(os.getenv("HF_HOME", r"D:\hf_cache")) / "sonar"
 SERVER = HOME / "llama-b13735" / "llama-server.exe"
@@ -17,7 +18,7 @@ WORKERS = 6
 
 
 @contextmanager
-def local_server() -> Iterator[httpx.Client]:
+def local_server(key: SecretStr | None = None) -> Iterator[httpx.Client]:
     """Run only the pinned CPU model on loopback for the lifetime of generation."""
     with MODEL.open("rb") as model:
         if hashlib.file_digest(model, "sha256").hexdigest() != CHECKSUM:
@@ -41,15 +42,23 @@ def local_server() -> Iterator[httpx.Client]:
         str(1024 * WORKERS),
         "--no-webui",
     ]
+    env = os.environ.copy()
+    headers = {}
+    if key:
+        env["LLAMA_API_KEY"] = key.get_secret_value()
+        headers["Authorization"] = "Bearer " + key.get_secret_value()
+    else:
+        env.pop("LLAMA_API_KEY", None)
     process = subprocess.Popen(
         command,
+        env=env,
         stdout=subprocess.DEVNULL,
         stderr=subprocess.DEVNULL,
         creationflags=subprocess.CREATE_NO_WINDOW,
     )
     try:
         with httpx.Client(
-            base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=90
+            base_url=f"http://127.0.0.1:{port}", trust_env=False, timeout=90, headers=headers
         ) as client:
             for _ in range(120):
                 if process.poll() is not None:
