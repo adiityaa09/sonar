@@ -162,7 +162,7 @@ function App() {
             <input
               aria-label="Search music"
               ref={input}
-              placeholder="What do you feel like listening to?"
+              placeholder="Describe your ideal sound…"
               maxLength={1000}
               value={q}
               onChange={(e) => setQ(e.target.value)}
