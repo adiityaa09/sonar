@@ -16,10 +16,17 @@ class SearchHit(BaseModel):
     score: float
 
 
+class ExplainedHit(SearchHit):
+    explanation: str
+    cited_genre: str
+    cited_tags: list[str]
+    explanation_source: Literal["model", "fallback"]
+
+
 SearchMode = Literal["vector", "keyword", "hybrid"]
 
 
 class SearchResponse(BaseModel):
     query: str
     mode: SearchMode
-    results: list[SearchHit]
+    results: list[SearchHit | ExplainedHit]
