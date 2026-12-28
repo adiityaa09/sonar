@@ -232,10 +232,14 @@ See [Day 7 concepts](docs/concepts/day7.md).
 - The baseline measures synthetic source recovery. Human judgments are pending.
   Keep the local query file for future comparisons.
 
+## Phase 2 retrieval
+
+Fine-tuning the MiniLM query encoder improved top-ten source recovery from
+10/200 to 22/200 on the frozen synthetic benchmark. The original encoder
+remains the default. See the [comparison](docs/phase2.md), [concepts](docs/concepts/phase2.md)
+and [training and opt-in instructions](training/README.md).
+
 ## Next steps
 
-- Phase 2 will fine-tune text retrieval on training tracks and compare frozen baselines.
 - Phase 3 will explore audio representations and reranking.
 - Phase 4 will build a conversational discovery agent.
-
-These are future plans. Phase 1 includes no training, audio processing or deployment.
