@@ -109,3 +109,37 @@ See [baseline results](docs/results.md), [reproduction instructions](evals/READM
 and [Day 5 concepts](docs/concepts/day5.md). The synthetic benchmark checks
 source-track recovery against 20,540 test tracks. It uses a separate offline
 runner so the public API continues to return training tracks only.
+
+## Optional local explanations
+
+Use the [Day 5 CPU runtime and model](evals/README.md#local-generation-prerequisites).
+The root .env.example lists LLM_PROVIDER and LLM_MODEL. For an existing checkout
+copy those two settings into the ignored root .env. To create a local authentication
+key once, run this from the root with the backend venv active. It leaves an existing
+key in place. No external provider account is required.
+
+```powershell
+python -c "import secrets,dotenv; dotenv.dotenv_values('.env').get('LLM_API_KEY') or dotenv.set_key('.env','LLM_API_KEY',secrets.token_urlsafe(32))"
+```
+
+Restart FastAPI after configuration changes. Try [an explained hybrid search](http://127.0.0.1:8000/search?q=piano&mode=hybrid&k=3&explain=true).
+Without `explain=true`, retrieval does not start Qwen or add explanation fields.
+For each result, `explanation_source` identifies `model` or `fallback`. Check
+`cited_genre` and `cited_tags` alongside the plain-text `explanation`.
+Treat all returned text as untrusted and render it as text only.
+
+The local server starts on the first uncached request and stops with the API.
+A missing local key, unavailable runtime, timeout, invalid JSON or unsupported
+citation results in a metadata template. If every result falls back, check
+the runtime paths and LLM_API_KEY. Sparse records may have no evidence.
+Validation checks the citations. It cannot verify every word of generated prose.
+
+- Up to five explained searches per client IP per rolling minute per worker.
+  HTTP 429 includes Retry-After in seconds. Plain searches are unaffected.
+- Six concurrent generation slots, 20-second HTTP timeouts and up to two
+  retries on transient failures. Start with small k for CPU inference.
+- Validated JSON is cached locally under .cache/explanations. Cache entries
+  may contain query-related text. Failed generations are never cached.
+  No prompts, keys, cache files or model weights belong in Git.
+
+See [Day 6 concepts](docs/concepts/day6.md).
