@@ -1,9 +1,10 @@
 from collections.abc import Callable
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request
 from sqlalchemy.exc import SQLAlchemyError
 
+from app.api.limit import check_limit
 from app.api.schemas import SearchHit, SearchMode, SearchResponse
 from app.search.embedder import Encoder, encode, get_encoder
 from app.search.fusion import CANDIDATES, reciprocal_rank_fusion
@@ -46,19 +47,28 @@ def retriever_dependency() -> Retriever:
 
 @router.get("/search")
 def search(
+    request: Request,
     q: Annotated[str, Query(min_length=1, max_length=1000, pattern=r"\S")],
     encoder: Annotated[Callable[[], Encoder], Depends(encoder_dependency)],
     lookup: Annotated[Retriever, Depends(retriever_dependency)],
     keywords: Annotated[KeywordRetriever, Depends(keyword_dependency)],
     k: Annotated[int, Query(ge=1, le=100)] = 10,
     mode: SearchMode = "vector",
+    explain: bool = False,
 ) -> SearchResponse:
     query = q.strip()
+    if explain:
+        check_limit(request)
+
+    def respond(hits: list[SearchHit]) -> SearchResponse:
+        results = request.app.state.explanations.explain(query, hits) if explain else hits
+        return SearchResponse(query=query, mode=mode, results=results)
+
     limit = CANDIDATES if mode == "hybrid" else k
     try:
         lexical = keywords(query, limit) if mode != "vector" else []
         if mode == "keyword":
-            return SearchResponse(query=query, mode=mode, results=lexical)
+            return respond(lexical)
         try:
             model = encoder()
         except Exception as exc:
@@ -70,4 +80,4 @@ def search(
     if not semantic:
         raise HTTPException(503, "No searchable embeddings available")
     hits = reciprocal_rank_fusion(lexical, semantic, k) if mode == "hybrid" else semantic
-    return SearchResponse(query=query, mode=mode, results=hits)
+    return respond(hits)
