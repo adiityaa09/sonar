@@ -29,3 +29,15 @@ class Settings(BaseSettings):
             port=self.postgres_port,
             database=self.postgres_db,
         )
+
+
+class LLMSettings(BaseSettings):
+    model_config = SettingsConfigDict(
+        env_file=Path(__file__).resolve().parents[2] / ".env",
+        extra="ignore",
+        hide_input_in_errors=True,
+    )
+
+    llm_provider: str = "llama.cpp"
+    llm_model: str = "qwen2.5-1.5b-instruct-q4_k_m.gguf"
+    llm_api_key: SecretStr | None = None
