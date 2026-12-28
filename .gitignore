@@ -32,3 +32,8 @@ evals/cache/
 evals/queries_synthetic.jsonl
 evals/queries_manual.jsonl
 frontend/.vite/
+
+# Local fine-tuning checkpoints, query pairs and mined vectors
+training/artifacts/
+*.npz
+*.npy

@@ -6,7 +6,8 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.limit import check_limit
 from app.api.schemas import SearchHit, SearchMode, SearchResponse
-from app.search.embedder import Encoder, encode, get_encoder
+from app.search.checkpoint import query_encoder
+from app.search.embedder import Encoder, encode
 from app.search.fusion import CANDIDATES, reciprocal_rank_fusion
 
 router = APIRouter()
@@ -30,7 +31,7 @@ def keyword_dependency() -> KeywordRetriever:
 
 def encoder_dependency() -> Callable[[], Encoder]:
     # Resolve the model only after FastAPI has accepted the query.
-    return get_encoder
+    return query_encoder
 
 
 def retrieve(vector: list[float], k: int) -> list[SearchHit]:

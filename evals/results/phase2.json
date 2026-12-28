@@ -1,0 +1,99 @@
+{
+  "training": {
+    "base_revision": "1110a243fdf4706b3f48f1d95db1a4f5529b4d41",
+    "pairs_sha256": "aa1a6d58dbdc074b3636536be3ec1eb48eebda094a7d4f6f329ff62324c1a0cf",
+    "seed": 42,
+    "epochs": 4,
+    "batch": 32,
+    "learning_rate": 3e-05,
+    "temperature": 0.05,
+    "trainable_parameters": 3548928,
+    "fit_queries": 512,
+    "dev_queries": 128,
+    "fit_documents": 65753,
+    "dev_documents": 16726,
+    "baseline": {
+      "Recall@10": 0.09375,
+      "MRR": 0.024874730401108224,
+      "nDCG@10": 0.0382191358977704
+    },
+    "history": [
+      {
+        "epoch": 1,
+        "loss": 4.891226947307587,
+        "Recall@10": 0.125,
+        "MRR": 0.03568787769096151,
+        "nDCG@10": 0.051245886091750195
+      },
+      {
+        "epoch": 2,
+        "loss": 3.8373973071575165,
+        "Recall@10": 0.1015625,
+        "MRR": 0.03167144852009831,
+        "nDCG@10": 0.04186036191327849
+      },
+      {
+        "epoch": 3,
+        "loss": 3.360249161720276,
+        "Recall@10": 0.109375,
+        "MRR": 0.03329092756167944,
+        "nDCG@10": 0.04474311760318612
+      },
+      {
+        "epoch": 4,
+        "loss": 3.1134331077337265,
+        "Recall@10": 0.1171875,
+        "MRR": 0.04011789277557359,
+        "nDCG@10": 0.05129678465380032
+      }
+    ],
+    "best_epoch": 4,
+    "seconds": 56.23
+  },
+  "weights_sha256": "6ff90ada23e0558bfd2a25474c5a991b76dd42bfe8b8d1224464539671a7d92c",
+  "query_sha256": "2282ca0ae9fa1a26286e656b3dc488628d095e4f2ab102a2811a54161f533df2",
+  "retrieval_depth": 100,
+  "baseline": {
+    "keyword": {
+      "Recall@10": 0.0,
+      "MRR": 0.0,
+      "nDCG@10": 0.0
+    },
+    "vector": {
+      "Recall@10": 0.05,
+      "MRR": 0.034263380212949744,
+      "nDCG@10": 0.03317967575399271
+    },
+    "hybrid": {
+      "Recall@10": 0.05,
+      "MRR": 0.03310717159824303,
+      "nDCG@10": 0.03317967575399271
+    }
+  },
+  "candidate": {
+    "queries": 200,
+    "corpus_size": 20540,
+    "metrics": {
+      "keyword": {
+        "Recall@10": 0.0,
+        "MRR": 0.0,
+        "nDCG@10": 0.0
+      },
+      "vector": {
+        "Recall@10": 0.11,
+        "MRR": 0.040976856232320946,
+        "nDCG@10": 0.05221807246961948
+      },
+      "hybrid": {
+        "Recall@10": 0.11,
+        "MRR": 0.040599704516522526,
+        "nDCG@10": 0.05221807246961948
+      }
+    },
+    "queries_with_top_10_hit": {
+      "keyword": 0,
+      "vector": 22,
+      "hybrid": 22
+    }
+  }
+}
