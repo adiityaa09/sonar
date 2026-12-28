@@ -51,6 +51,11 @@ def get_encoder() -> Encoder:
 
 @lru_cache(maxsize=1)
 def _load_encoder() -> Encoder:
+    return new_encoder()
+
+
+def new_encoder() -> Encoder:
+    """Construct an independent model so training never mutates the cached encoder."""
     # Set cache paths before importing the Hub or Transformers.
     home = Path(os.environ.setdefault("HF_HOME", r"D:\hf_cache"))
     os.environ["HF_HUB_CACHE"] = str(home / "hub")
