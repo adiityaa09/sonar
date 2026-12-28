@@ -13,4 +13,8 @@
   local inference can take seconds. Citation validation checks fields only.
   PostgreSQL uses Docker storage on C and port 15432. Project and model caches
   are on D. Audio playback is outside Phase 1.
-- Next - Review Phase 1. No model training or later-phase work has started.
+- Done - Phase 2 trained a MiniLM query encoder on 512 examples and selected
+  epoch four using 128 validation examples. Vector and hybrid Recall@10 rose
+  from 5% to 11% on the [synthetic benchmark](docs/phase2.md). The original
+  model remains the default. See [local setup](training/README.md).
+- Next - Review the ranking with human judgments. Phase 3 is pending.
