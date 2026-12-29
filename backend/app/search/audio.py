@@ -1,5 +1,6 @@
 from functools import lru_cache
 from pathlib import Path
+from threading import Lock
 
 import numpy as np
 
@@ -42,7 +43,15 @@ def rerank(hits, query, index, weight):
     return sorted(rescored, key=lambda hit: -hit.score)
 
 
-@lru_cache(maxsize=1)
+_lock = Lock()
+
+
 def audio_bundle():
+    with _lock:
+        return _cached_bundle()
+
+
+@lru_cache(maxsize=1)
+def _cached_bundle():
     weight = float((ROOT / "audio-weight.txt").read_text(encoding="ascii"))
     return load_checkpoint(ROOT / "minilm-v1"), load_audio(), weight
