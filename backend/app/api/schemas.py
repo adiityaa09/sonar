@@ -23,7 +23,7 @@ class ExplainedHit(SearchHit):
     explanation_source: Literal["model", "fallback"]
 
 
-SearchMode = Literal["vector", "keyword", "hybrid"]
+SearchMode = Literal["vector", "keyword", "hybrid", "audio"]
 
 
 class SearchResponse(BaseModel):

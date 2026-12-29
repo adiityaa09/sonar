@@ -44,6 +44,13 @@ const modes = [
     detail:
       'Matches words in the catalog. Try an artist name, a quoted phrase or piano OR jazz.',
   },
+  {
+    id: 'audio',
+    name: 'Audio',
+    icon: AudioLines,
+    detail:
+      'Reorders the top 100 text matches using sound features. Experimental, with no playback.',
+  },
 ] as const
 const suggestions = [
   { icon: Moon, text: 'Late night drive' },

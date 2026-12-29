@@ -1,4 +1,4 @@
-export type Mode = 'hybrid' | 'vector' | 'keyword'
+export type Mode = 'audio' | 'hybrid' | 'vector' | 'keyword'
 export type Options = { q: string; mode: Mode; explain: boolean }
 export type Track = {
   id: number
@@ -36,6 +36,8 @@ export async function search(
       'Try again in ' + wait + ' seconds, or turn off explanations.',
     )
   }
+  if (response.status === 503 && mode === 'audio')
+    throw new Error('Audio ranking is unavailable. Try Hybrid or check the local audio model.')
   if (response.status === 503)
     throw new Error(
       'Search is unavailable. Check the catalog and local model, then retry.',

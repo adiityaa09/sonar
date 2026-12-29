@@ -145,3 +145,29 @@ def test_hybrid_candidate_depth(monkeypatch: pytest.MonkeyPatch, overlap: bool) 
     hits = response.json()["results"]
     assert len(hits) == 1
     assert hits[0]["score"] == pytest.approx((2 if overlap else 1) / 61)
+
+
+def test_audio_reranks_before_truncation(monkeypatch):
+    from app.search.audio import AcousticIndex
+
+    def candidates(vector, k):
+        assert k == 100
+        hit = lookup(vector, 1)[0]
+        return [hit, hit.model_copy(update={"id": 2, "source_id": 3, "score": 0.70})]
+
+    index = AcousticIndex([3, 2], np.eye(2, 384))
+    monkeypatch.setattr("app.api.search.audio_bundle", lambda: (FakeEncoder(), index, 0.1))
+    monkeypatch.setitem(app.dependency_overrides, retriever_dependency, lambda: candidates)
+    response = request(q="quiet piano", k="1", mode="audio")
+    assert response.status_code == 200
+    assert [h["source_id"] for h in response.json()["results"]] == [3]
+
+
+def test_missing_audio_artifacts(monkeypatch):
+    def missing():
+        raise FileNotFoundError("private path")
+
+    monkeypatch.setattr("app.api.search.audio_bundle", missing)
+    response = request(q="quiet piano", mode="audio")
+    assert response.status_code == 503
+    assert "private" not in response.text
