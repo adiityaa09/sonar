@@ -6,6 +6,7 @@ from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.limit import check_limit
 from app.api.schemas import SearchHit, SearchMode, SearchResponse
+from app.search.audio import DEPTH, audio_bundle, rerank
 from app.search.checkpoint import query_encoder
 from app.search.embedder import Encoder, encode
 from app.search.fusion import CANDIDATES, reciprocal_rank_fusion
@@ -64,6 +65,18 @@ def search(
     def respond(hits: list[SearchHit]) -> SearchResponse:
         results = request.app.state.explanations.explain(query, hits) if explain else hits
         return SearchResponse(query=query, mode=mode, results=results)
+
+    if mode == "audio":
+        try:
+            model, index, weight = audio_bundle()
+            vector = encode(model, [query])[0].tolist()
+            candidates = lookup(vector, DEPTH)
+            if not candidates:
+                raise ValueError("No candidates")
+            ranked = rerank(candidates, vector, index, weight)
+        except (SQLAlchemyError, RuntimeError, ValueError, OSError, KeyError) as exc:
+            raise HTTPException(503, "Audio ranking unavailable") from exc
+        return respond(ranked[:k])
 
     limit = CANDIDATES if mode == "hybrid" else k
     try:
