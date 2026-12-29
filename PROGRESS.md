@@ -17,4 +17,6 @@
   epoch four using 128 validation examples. Vector and hybrid Recall@10 rose
   from 5% to 11% on the [synthetic benchmark](docs/phase2.md). The original
   model remains the default. See [local setup](training/README.md).
-- Next - Review the ranking with human judgments. Phase 3 is pending.
+- Done - [Phase 3](docs/phase3.md) adds optional acoustic reranking using
+  FMA descriptors. Recall@10 matched Phase 2 at 11% on synthetic queries.
+- Next - Human judgments remain pending. Phase 4 has not started.

@@ -134,6 +134,7 @@ without rerunning ingestion or embedding. It can lock the table during the upgra
 | keyword | [piano OR guitar](http://127.0.0.1:8000/search?q=piano%20OR%20guitar&mode=keyword) | PostgreSQL ts_rank |
 | vector (default) | [quiet piano](http://127.0.0.1:8000/search?q=quiet%20piano&mode=vector) | Cosine similarity |
 | hybrid | [piano](http://127.0.0.1:8000/search?q=piano&mode=hybrid) | Reciprocal rank fusion |
+| audio (experimental) | [quiet piano](http://127.0.0.1:8000/search?q=quiet%20piano&mode=audio) | Phase 2 cosine plus weighted audio similarity |
 
 Keyword mode runs without MiniLM. Its web syntax applies only to the keyword
 branch. Hybrid sends the original text to MiniLM, so keyword exclusions do
@@ -239,7 +240,12 @@ Fine-tuning the MiniLM query encoder improved top-ten source recovery from
 remains the default. See the [comparison](docs/phase2.md), [concepts](docs/concepts/phase2.md)
 and [training and opt-in instructions](training/README.md).
 
+## Phase 3 audio reranking
+
+[Audio setup and results](docs/phase3.md) cover the optional reranker.
+Top-ten recovery stayed at 22/200. Hybrid remains the UI default.
+
 ## Next steps
 
-- Phase 3 will explore audio representations and reranking.
+
 - Phase 4 will build a conversational discovery agent.
