@@ -552,3 +552,21 @@ article {
     height: 100px;
   }
 }
+
+@media (max-width: 850px) {
+  .tools {
+    flex-wrap: wrap;
+  }
+  .modes {
+    width: 100%;
+  }
+  .modes button {
+    flex: 1;
+  }
+}
+@media (max-width: 420px) {
+  .modes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+}
