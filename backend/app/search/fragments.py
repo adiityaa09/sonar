@@ -10,14 +10,18 @@ from spellchecker import SpellChecker
 HINTS = {
     "hi": (
         "IN",
-        "hai hain nahi nahin meri tera tere tu tum dil mera ho hum mujhe ki ke mein ko pyar",
+        "hai hain nahi nahin meri tera tere tu tum dil mera ho hum "
+        "mujhe ki ke mein ko pyar nhi tm pyaar",
     ),
     "pa": ("IN", "mainu tenu tainu naal vich tera meri jatt ni da di nu ve"),
     "es": ("ES", "que una un la los por como mi las yo tu con en del para"),
     "fr": ("FR", "je tu le la les de des une dans avec pour sur et mon ma"),
     "pt": ("BR", "eu que uma meu minha voce você não nao com para da do"),
     "de": ("DE", "ich du der die das und wir ein ist nicht mit"),
-    "en": ("US", "how the a an of in to and my you i is it for that me on with be was your"),
+    "en": (
+        "US",
+        "all how the a an of in to and my you i is it for that me on with be was your",
+    ),
 }
 ROMAN = {
     "nhi": "nahi",
@@ -38,7 +42,7 @@ def language(text):
         lang: len(words.intersection(hints.split())) for lang, (_, hints) in HINTS.items()
     }
     top = max(counts, key=counts.get)
-    return top if counts[top] >= 2 else None
+    return top if counts[top] >= 2 and list(counts.values()).count(counts[top]) == 1 else None
 
 
 def clean(text):
@@ -74,7 +78,7 @@ def corrected(text, lang):
         if 4 <= len(word) <= 18 and word.isalpha() and word not in checker:
             candidates = checker.candidates(word)
             if candidates:
-                words[i] = max(sorted(candidates), key=checker.word_frequency.frequency)
+                words[i] = max(sorted(candidates), key=checker.word_usage_frequency)
                 edits += 1
     return " ".join(words)
 
@@ -82,11 +86,11 @@ def corrected(text, lang):
 def variants(text):
     phrase = clean(text)
     lang = language(phrase)
-    options = [("punctuation", phrase)]
+    options = [("spelling", corrected(phrase, lang)), ("punctuation", phrase)]
     roman = " ".join(anyascii(phrase).split())
     if not phrase.isascii():
         options.append(("transliteration", roman))
-    options.append(("spelling", corrected(phrase, lang)))
+
     words = phrase.split()
     if len(words) >= 6:
         n = min(8, len(words) // 2)
