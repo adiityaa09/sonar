@@ -653,3 +653,81 @@ article {
   padding: 7px 12px;
   font-size: 13px;
 }
+
+.popular .tools {
+  justify-content: space-between;
+}
+.popular select {
+  color: #d8dfd4;
+  font: inherit;
+  background: #151915;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 10px;
+}
+.privacy {
+  font-size: 13px;
+  margin: 12px 0 24px;
+}
+.picks {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.picks h2 {
+  margin-bottom: 12px;
+  font-size: 18px;
+  font-weight: 550;
+}
+.picks button {
+  font-size: 15px;
+}
+.popular article {
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  overflow-wrap: anywhere;
+}
+.listen {
+  display: grid;
+  gap: 12px;
+}
+.listen a, .popular .back {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  color: var(--accent);
+  text-decoration: none;
+}
+.listen a:hover {
+  text-decoration: underline;
+}
+.popular .back {
+  margin-bottom: 18px;
+}
+@media (max-width: 850px) {
+  .popular article {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .popular .rank {
+    display: none;
+  }
+  .listen {
+    display: flex;
+    flex-wrap: wrap;
+  }
+}
+@media (max-width: 480px) {
+  .switcher button {
+    font-size: 13px;
+    padding: 9px 8px;
+  }
+  .popular .tools {
+    gap: 6px;
+  }
+  .popular .tools .go {
+    padding: 10px 12px;
+  }
+  .popular select {
+    max-width: 48%;
+    font-size: 14px;
+  }
+}

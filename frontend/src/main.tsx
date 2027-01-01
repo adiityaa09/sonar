@@ -195,7 +195,7 @@ function App() {
         <div hidden={!chatting}>
           <Chat />
         </div>
-        <div hidden={chatting}>
+        <div hidden={tab !== 'search'}>
           <form
             onSubmit={(e) => {
               e.preventDefault()
