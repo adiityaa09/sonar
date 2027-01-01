@@ -1,16 +1,21 @@
 # Sonar
 
 **Lyrics** opens first. Paste a short distinctive line and select Find song.
-The default lookup searches India and the US. For some writing systems it
-substitutes a regional store for India. Pick a country to search only that
-store. Song or artist retains the India and US title and artist lookup.
+Automatic lookup uses writing system and common words to select regional
+stores. Choose a country to restrict every attempt to one store. Song or
+artist retains the India and US title and artist lookup.
+
+**Try spelling variants and shorter phrases** is on by default. Turn it off
+to send only the original wording. Apple receives the submitted phrase and
+any attempted alternatives. See the [Phase 6 methods and limits](docs/phase6.md).
 
 `POST /identify` accepts JSON such as
 `{"words":"how sweet the sound that saved a wretch","region":"auto"}`.
 Use 4 or more letters or digits within 300 characters. The optional region
 also accepts an uppercase two-letter storefront code. The API combines
 store rankings by title and artist and returns up to six candidates.
-Check searched and partial for the storefronts that responded.
+Set `fuzzy` to false to disable query expansion. The response includes
+`searched`, `methods` and `partial` to describe successful lookups and outages.
 
 Apple returns ranked catalog metadata. There is no exact lyric verification
 or guarantee of coverage. Common phrases, translations, alternate spellings,
