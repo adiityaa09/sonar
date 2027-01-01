@@ -31,3 +31,5 @@
   mainstream relevance evaluation remains open.
 - [Phase 6](docs/phase6.md) adds optional query expansion for lyrics and
   multilingual region hints. Live results remain catalog-dependent.
+- [Phase 7](docs/phase7.md) adds browser-local preferences, optional Spotify
+  history import and bounded personalized ranking. Listener evaluation is pending.
