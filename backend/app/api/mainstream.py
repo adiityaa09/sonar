@@ -22,6 +22,7 @@ class Song(BaseModel):
     title: str = Field(min_length=1)
     artist: str = Field(min_length=1)
     album: str
+    genre: str = ""
     url: str
 
 
@@ -36,6 +37,7 @@ def parse(rows: list) -> list[Song]:
                 id=row.get("trackId"),
                 title=row.get("trackName"),
                 artist=row.get("artistName"),
+                genre=row.get("primaryGenreName") or "",
                 album=row.get("collectionName", ""),
                 url=row.get("trackViewUrl"),
             )
