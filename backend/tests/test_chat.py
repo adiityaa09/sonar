@@ -93,3 +93,28 @@ def test_reject_invalid_message(bad):
 def test_reject_extra_model_fields():
     with pytest.raises(ValidationError):
         Plan.model_validate({"action": "search", "query": "music", "track": "invented"})
+
+
+def test_chat_http_contract_and_limit(library, monkeypatch):
+    import asyncio
+
+    from httpx import ASGITransport, AsyncClient
+
+    from app.api.limit import ExplanationLimit
+    from app.main import app
+
+    monkeypatch.setattr(app.state, "chat_limit", ExplanationLimit(1), raising=False)
+    monkeypatch.setattr(app.state, "explanations", service("search", "jazz"), raising=False)
+
+    async def run():
+        async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as c:
+            invalid = await c.post("/chat", json={"message": " "})
+            assert invalid.status_code == 422
+            response = await c.post("/chat", json={"message": "jazz"})
+            assert response.status_code == 200
+            assert len(response.json()["results"]) == 5
+            blocked = await c.post("/chat", json={"message": "jazz"})
+            assert blocked.status_code == 429
+            assert int(blocked.headers["retry-after"]) > 0
+
+    asyncio.run(run())
