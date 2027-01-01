@@ -19,6 +19,7 @@ def test_browser_access() -> None:
                 ("/search", "POST", 400),
                 ("/chat", "POST", 200),
                 ("/identify", "POST", 200),
+                ("/discover", "POST", 200),
                 ("/identify", "GET", 400),
                 ("/chat", "GET", 400),
             ]:

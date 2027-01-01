@@ -26,3 +26,6 @@
   lookup and Spotify search links. FMA models and evaluation stay separate.
 - Lyrics now opens first. The two online screens use Apple song metadata only.
   The FMA research endpoints remain separate. No exact match guarantee.
+- [Phase 5](docs/phase5.md) connects mainstream Discover to MiniLM v1.
+  The ten-case comparison shows strong tag sensitivity. Independent
+  mainstream relevance evaluation remains open.

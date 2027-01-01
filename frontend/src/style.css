@@ -731,3 +731,31 @@ article {
     font-size: 14px;
   }
 }
+
+.popular .artist-filter {
+  border-top: 1px solid var(--line);
+  padding-block: 14px;
+}
+.popular .artist-filter input {
+  font-size: 16px;
+}
+.popular .compare {
+  color: var(--accent);
+  padding: 8px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.popular [aria-live] p {
+  overflow-wrap: anywhere;
+}
+.popular .tags {
+  flex-wrap: wrap;
+}
+@media (max-width: 390px) {
+  .switcher button svg {
+    display: none;
+  }
+  .switcher {
+    gap: 4px;
+  }
+}

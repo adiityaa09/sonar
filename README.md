@@ -15,7 +15,11 @@ Check searched and partial for the storefronts that responded.
 Apple returns ranked catalog metadata. There is no exact lyric verification
 or guarantee of coverage. Common phrases, translations, alternate spellings,
 covers and regional availability can all affect the results. No lyrics
-are downloaded or displayed. Neither screen queries the FMA database.
+are downloaded or displayed. No browser search queries the FMA database.
+
+**Discover** ranks Apple candidates locally with the Phase 2 MiniLM model.
+Describe a mood and optionally limit the results to an artist. Compare
+catalog order uses the same songs. See [setup and measured limitations](docs/phase5.md).
 
 The API forwards submitted mainstream terms and the storefront to the
 [Apple Search API](https://performance-partners.apple.com/search-api).
@@ -45,7 +49,7 @@ npm.cmd run dev
 ```
 
 Open [Sonar](http://127.0.0.1:5173). Use this exact origin for browser
-access. For the two online searches, Docker is optional. The local research
+access. For the online searches, Docker is optional. The local research
 API and evaluation workflows below still use FMA and PostgreSQL.
 
 ## Architecture

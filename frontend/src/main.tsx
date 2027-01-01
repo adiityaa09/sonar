@@ -7,7 +7,9 @@ import '@fontsource/instrument-serif/latin-400-italic.css'
 import './style.css'
 
 function App() {
-  const [lyrics, setLyrics] = useState(true)
+  const [tab, setTab] = useState<'lyrics' | 'artist' | 'discover'>('lyrics')
+  const lyrics = tab === 'lyrics'
+  const discover = tab === 'discover'
   const [home, setHome] = useState(0)
   return (
     <div className="active">
@@ -16,7 +18,7 @@ function App() {
           className="logo"
           aria-label="Sonar home"
           onClick={() => {
-            setLyrics(true)
+            setTab('lyrics')
             setHome((n) => n + 1)
           }}
         >
@@ -26,7 +28,11 @@ function App() {
       <main>
         <section className="hero">
           <h1>
-            {lyrics ? (
+            {discover ? (
+              <>
+                Find your <em>sound.</em>
+              </>
+            ) : lyrics ? (
               <>
                 What’s that <em>song?</em>
               </>
@@ -36,6 +42,11 @@ function App() {
               </>
             )}
           </h1>
+          {discover && (
+            <p>
+              Describe the moment. Sonar ranks songs with your fine-tuned model.
+            </p>
+          )}
           {lyrics && (
             <p>
               Type a line you remember. Try six to twelve distinctive words.
@@ -43,14 +54,20 @@ function App() {
           )}
         </section>
         <div className="switcher">
-          <button aria-pressed={lyrics} onClick={() => setLyrics(true)}>
+          <button aria-pressed={lyrics} onClick={() => setTab('lyrics')}>
             <TextSearch size={16} /> Lyrics
           </button>
-          <button aria-pressed={!lyrics} onClick={() => setLyrics(false)}>
+          <button
+            aria-pressed={tab === 'artist'}
+            onClick={() => setTab('artist')}
+          >
             <Search size={16} /> Song or artist
           </button>
+          <button aria-pressed={discover} onClick={() => setTab('discover')}>
+            Discover
+          </button>
         </div>
-        <Mainstream key={String(lyrics) + home} lyrics={lyrics} />
+        <Mainstream key={tab + home} lyrics={lyrics} discover={discover} />
       </main>
     </div>
   )

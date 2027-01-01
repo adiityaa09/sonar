@@ -12,6 +12,7 @@ def row(**extra):
             trackId=1,
             trackName="Sample",
             artistName="Band",
+            primaryGenreName="Pop",
             trackViewUrl="https://music.apple.com/in/album/sample",
             previewUrl="unused",
         )
@@ -32,7 +33,8 @@ def test_safe_metadata_only():
         ]
     )
     assert len(songs) == 1
-    assert set(songs[0].model_dump()) == {"id", "artist", "title", "album", "url"}
+    assert songs[0].genre == "Pop"
+    assert set(songs[0].model_dump()) == {"id", "artist", "title", "album", "genre", "url"}
 
 
 def test_cache_is_scoped_to_store(monkeypatch):

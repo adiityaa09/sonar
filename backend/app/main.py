@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.chat import router as chat_router
+from app.api.discover import router as discovery_router
 from app.api.identify import router as identify_router
 from app.api.limit import ExplanationLimit
 from app.api.mainstream import router as mainstream_router
@@ -37,7 +38,11 @@ class LocalBrowserAccess:
         self.write = policy("POST")
 
     async def __call__(self, scope, receive, send):
-        policy = self.write if scope.get("path") in {"/chat", "/identify"} else self.read
+        policy = (
+            self.write
+            if scope.get("path") in {"/chat", "/identify", "/discover"}
+            else self.read
+        )
         await policy(scope, receive, send)
 
 
@@ -47,6 +52,7 @@ app.include_router(router)
 app.include_router(chat_router)
 app.include_router(mainstream_router)
 app.include_router(identify_router)
+app.include_router(discovery_router)
 
 
 @app.get("/health")
