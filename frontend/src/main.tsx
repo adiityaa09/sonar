@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { api, search, type Mode, type Results } from './api'
+import { Chat } from './Chat'
 import { Tracks } from './Tracks'
 import { Waves } from './Waves'
 import '@fontsource-variable/dm-sans'
@@ -64,6 +65,7 @@ type State =
   | { kind: 'results'; data: Results }
 
 function App() {
+  const [chatting, setChatting] = useState(false)
   const [q, setQ] = useState('')
   const [mode, setMode] = useState<Mode>('hybrid')
   const [explain, setExplain] = useState(false)
@@ -85,6 +87,7 @@ function App() {
     }
   }, [])
   function reset() {
+    setChatting(false)
     active.current?.abort()
     setQ('')
     setState({ kind: 'start' })
@@ -123,7 +126,7 @@ function App() {
       })
     }
   }
-  const landing = state.kind === 'start'
+  const landing = !chatting && state.kind === 'start'
   return (
     <div className={landing ? 'landing' : 'active'}>
       <header>
@@ -158,6 +161,12 @@ function App() {
             </p>
           </section>
         )}
+        <div className='switcher'>
+          <button aria-pressed={!chatting} onClick={() => setChatting(false)}><Search size={15}/> Search</button>
+          <button aria-pressed={chatting} onClick={() => setChatting(true)}><Sparkles size={15}/> Chat</button>
+        </div>
+        <div hidden={!chatting}><Chat /></div>
+        <div hidden={chatting}>
         <form
           onSubmit={(e) => {
             e.preventDefault()
@@ -256,6 +265,7 @@ function App() {
             </section>
           )}
           {state.kind === 'results' && <Tracks data={state.data} />}
+        </div>
         </div>
       </main>
       <dialog ref={help} aria-labelledby="help-title">
