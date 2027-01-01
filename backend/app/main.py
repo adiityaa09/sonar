@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from app.api.chat import router as chat_router
 from app.api.limit import ExplanationLimit
+from app.api.mainstream import router as mainstream_router
 from app.api.search import router
 from app.llm.service import ExplanationService
 
@@ -43,6 +44,7 @@ app = FastAPI(title="Sonar", lifespan=lifespan)
 app.add_middleware(LocalBrowserAccess)
 app.include_router(router)
 app.include_router(chat_router)
+app.include_router(mainstream_router)
 
 
 @app.get("/health")

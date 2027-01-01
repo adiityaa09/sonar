@@ -16,6 +16,7 @@ import {
   X,
 } from 'lucide-react'
 import { api, search, type Mode, type Results } from './api'
+import { Mainstream } from './Mainstream'
 import { Chat } from './Chat'
 import { Tracks } from './Tracks'
 import { Waves } from './Waves'
@@ -65,7 +66,9 @@ type State =
   | { kind: 'results'; data: Results }
 
 function App() {
-  const [chatting, setChatting] = useState(false)
+  const [tab, setTab] = useState<'mainstream' | 'search' | 'chat'>('mainstream')
+  const [home, setHome] = useState(0)
+  const chatting = tab === 'chat'
   const [q, setQ] = useState('')
   const [mode, setMode] = useState<Mode>('hybrid')
   const [explain, setExplain] = useState(false)
@@ -87,7 +90,8 @@ function App() {
     }
   }, [])
   function reset() {
-    setChatting(false)
+    setTab('mainstream')
+    setHome((n) => n + 1)
     active.current?.abort()
     setQ('')
     setState({ kind: 'start' })
@@ -126,7 +130,7 @@ function App() {
       })
     }
   }
-  const landing = !chatting && state.kind === 'start'
+  const landing = tab === 'search' && state.kind === 'start'
   return (
     <div className={landing ? 'landing' : 'active'}>
       <header>
@@ -161,18 +165,37 @@ function App() {
             </p>
           </section>
         )}
+        {tab === 'mainstream' && (
+          <section className="hero">
+            <h1>
+              Find your <em>favorites.</em>
+            </h1>
+          </section>
+        )}
         <div className="switcher">
-          <button aria-pressed={!chatting} onClick={() => setChatting(false)}>
-            <Search size={15} /> Search
+          <button
+            aria-pressed={tab === 'mainstream'}
+            onClick={() => setTab('mainstream')}
+          >
+            Mainstream
           </button>
-          <button aria-pressed={chatting} onClick={() => setChatting(true)}>
-            <Sparkles size={15} /> Chat
+          <button
+            aria-pressed={tab === 'search'}
+            onClick={() => setTab('search')}
+          >
+            FMA search
           </button>
+          <button aria-pressed={chatting} onClick={() => setTab('chat')}>
+            FMA chat
+          </button>
+        </div>
+        <div hidden={tab !== 'mainstream'}>
+          <Mainstream key={home} />
         </div>
         <div hidden={!chatting}>
           <Chat />
         </div>
-        <div hidden={chatting}>
+        <div hidden={tab !== 'search'}>
           <form
             onSubmit={(e) => {
               e.preventDefault()
@@ -284,8 +307,9 @@ function App() {
         </button>
         <h2 id="help-title">How Sonar works</h2>
         <p>
-          Search Free Music Archive metadata. Sonar uses descriptions, not audio
-          playback.
+          Mainstream searches Apple by song or artist. Spotify links open a
+          search. FMA search and chat use Free Music Archive metadata. Sonar
+          does not provide audio playback.
         </p>
         {modes.map((m) => (
           <section key={m.id}>
