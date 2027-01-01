@@ -1,9 +1,18 @@
 # Sonar
 
-Describe a listening moment, such as *quiet piano for a rainy afternoon*.
-Sonar ranks tracks from the Free Music Archive by words, meaning, or both.
-Optional explanations cite catalog genres and tags. All model inference
-runs on your machine. Sonar searches metadata and does not play audio.
+**Mainstream** opens first. Search for a title or artist, or choose a Bollywood,
+Punjabi or global pop shortcut. India is the default storefront. Change to the
+United States to check that catalog. These shortcuts are editorial selections.
+
+The API forwards submitted mainstream terms and the storefront to the
+[Apple Search API](https://performance-partners.apple.com/search-api).
+It keeps song metadata in memory for five minutes and limits uncached
+requests to 16 per minute per process. Results link to Apple Music and
+a Spotify search. There is no Spotify account connection or audio playback.
+
+**FMA search** and **FMA chat** still run locally. Describe a listening moment
+such as *quiet piano for a rainy afternoon*. The models and evaluation
+benchmarks use Free Music Archive tracks exclusively.
 
 ## Start an initialized checkout
 
@@ -27,9 +36,9 @@ npm.cmd run dev
 ```
 
 Open [Sonar](http://127.0.0.1:5173). Use this exact origin for browser
-access. The interface defaults to Hybrid with Explain off. The API defaults
+access. FMA search defaults to Hybrid with Explain off. The search API defaults
 to Vector. Turn on Explain before searching to see model or catalog notes.
-The interface requests ten hits. Abstract artwork is decorative.
+FMA search requests ten hits. Abstract artwork is decorative.
 
 ## Architecture
 
@@ -244,6 +253,12 @@ and [training and opt-in instructions](training/README.md).
 
 [Audio setup and results](docs/phase3.md) cover the optional reranker.
 Top-ten recovery stayed at 22/200. Hybrid remains the UI default.
+
+## Mainstream lookup
+
+Use `GET /mainstream?q=Arijit%20Singh&country=IN` for up to 15 results.
+Supported storefronts are IN and US. This endpoint requires internet access.
+The response contains title, artist, album, ID and Apple link.
 
 ## Phase 4 conversational discovery
 
