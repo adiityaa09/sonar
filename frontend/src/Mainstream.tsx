@@ -31,6 +31,7 @@ export function Mainstream({
   lyrics: boolean
   discover: boolean
 }) {
+  const [fuzzy, setFuzzy] = useState(true)
   const [artist, setArtist] = useState('')
   const [trained, setTrained] = useState(false)
   const [baseline, setBaseline] = useState(false)
@@ -44,7 +45,7 @@ export function Mainstream({
   const active = useRef<AbortController | null>(null)
   useEffect(() => () => active.current?.abort(), [])
 
-  async function find(value: string, region = country) {
+  async function find(value: string, region = country, expand = fuzzy) {
     const q = value.trim()
     if (!q) return
     active.current?.abort()
@@ -70,7 +71,7 @@ export function Mainstream({
           ? await fetch(api + '/identify', {
               method: 'POST',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ words: q, region }),
+              body: JSON.stringify({ words: q, region, fuzzy: expand }),
               signal: request.signal,
             })
           : await fetch(
@@ -115,7 +116,26 @@ export function Mainstream({
               rows.searched
                 .map((code: string) => names.of(code))
                 .join(' and ') +
-              (rows.partial ? '. Another store was unavailable.' : '.'),
+              '. ' +
+              (rows.methods.length > 1
+                ? 'Also tried ' +
+                  rows.methods
+                    .slice(1)
+                    .map((method: string) =>
+                      method === 'opening'
+                        ? 'opening words'
+                        : method === 'ending'
+                          ? 'ending words'
+                          : method === 'spelling'
+                            ? 'spelling variants'
+                            : method === 'punctuation'
+                              ? 'simplified punctuation'
+                              : 'alternate script',
+                    )
+                    .join(', ') +
+                  '. '
+                : '') +
+              (rows.partial ? 'Some lookups were unavailable.' : ''),
           )
       }
     } catch (e) {
@@ -162,6 +182,26 @@ export function Mainstream({
             }
           />
         </div>
+        {lyrics && (
+          <label className="fuzzy">
+            <input
+              type="checkbox"
+              checked={fuzzy}
+              disabled={busy}
+              onChange={(e) => {
+                setFuzzy(e.target.checked)
+                if (term && query.trim() === term)
+                  void find(term, country, e.target.checked)
+                else if (term) {
+                  setTerm('')
+                  setSongs([])
+                  setError('')
+                }
+              }}
+            />{' '}
+            Try spelling variants and shorter phrases
+          </label>
+        )}
         {discover && (
           <div className="input artist-filter">
             <input
@@ -215,7 +255,7 @@ export function Mainstream({
       <p className="privacy">
         Searches go to Apple’s music catalog.{' '}
         {lyrics
-          ? 'Matches are estimates. Coverage varies by language and region.'
+          ? 'Matches are estimates. Alternate phrases may also be sent when enabled.'
           : discover
             ? 'Mood tags are editorial. Ranking uses song metadata.'
             : 'No sign-in needed.'}

@@ -29,3 +29,5 @@
 - [Phase 5](docs/phase5.md) connects mainstream Discover to MiniLM v1.
   The ten-case comparison shows strong tag sensitivity. Independent
   mainstream relevance evaluation remains open.
+- [Phase 6](docs/phase6.md) adds optional query expansion for lyrics and
+  multilingual region hints. Live results remain catalog-dependent.

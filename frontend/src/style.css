@@ -759,3 +759,19 @@ article {
     gap: 4px;
   }
 }
+
+.fuzzy {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  color: #ced2cc;
+  font-size: 14px;
+  padding: 0 6px 16px;
+  cursor: pointer;
+}
+.fuzzy input {
+  accent-color: var(--accent);
+  height: 17px;
+  width: 17px;
+  flex-shrink: 0;
+}
