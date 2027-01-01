@@ -9,53 +9,6 @@ from pydantic import BaseModel, ConfigDict, Field
 from app.api.mainstream import Song, store
 
 router = APIRouter()
-REGIONS = {
-    "IN",
-    "US",
-    "GB",
-    "CA",
-    "AU",
-    "FR",
-    "DE",
-    "IT",
-    "ES",
-    "MX",
-    "BR",
-    "JP",
-    "KR",
-    "TW",
-    "HK",
-    "ID",
-    "PH",
-    "TH",
-    "VN",
-    "TR",
-    "ZA",
-    "NG",
-    "EG",
-    "AE",
-    "SA",
-    "PL",
-    "NL",
-    "SE",
-    "CO",
-    "AR",
-    "PK",
-    "UA",
-    "PT",
-    "IL",
-    "MY",
-    "NZ",
-    "SG",
-    "CL",
-    "PE",
-    "GR",
-    "KE",
-    "IE",
-    "AT",
-    "CH",
-    "BE",
-}
 SCRIPT = [
     (r"[ぁ-ヿ]", "JP"),
     (r"[가-힣]", "KR"),
@@ -82,7 +35,7 @@ class Matches(BaseModel):
 
 def regions(text, region):
     if region != "auto":
-        if region not in REGIONS:
+        if not re.fullmatch("[A-Z]{2}", region):
             raise HTTPException(422, "Select a supported region")
         return [region]
     primary = next((code for pattern, code in SCRIPT if re.search(pattern, text)), "IN")
