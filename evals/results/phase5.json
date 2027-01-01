@@ -1,0 +1,27 @@
+{
+  "cases": 10,
+  "covered": 8,
+  "changed_top5": 10,
+  "candidate_appearances": 291,
+  "tagged_appearances": 51,
+  "metrics": {
+    "catalog": {
+      "Recall@10": 0.325,
+      "MRR": 0.16185846560846562,
+      "nDCG@10": 0.1682276775651036,
+      "hit@5": 0.4
+    },
+    "original": {
+      "Recall@10": 0.8,
+      "MRR": 0.6083333333333333,
+      "nDCG@10": 0.6423057593606202,
+      "hit@5": 0.8
+    },
+    "minilm-v1": {
+      "Recall@10": 0.8,
+      "MRR": 0.7166666666666667,
+      "nDCG@10": 0.681571210772091,
+      "hit@5": 0.7
+    }
+  }
+}
