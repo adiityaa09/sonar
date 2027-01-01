@@ -19,4 +19,6 @@
   model remains the default. See [local setup](training/README.md).
 - Done - [Phase 3](docs/phase3.md) adds optional acoustic reranking using
   FMA descriptors. Recall@10 matched Phase 2 at 11% on synthetic queries.
-- Next - Human judgments remain pending. Phase 4 has not started.
+- Done - [Phase 4](docs/phase4.md) adds local conversational discovery,
+  numbered track references, pagination and a tab-local chat interface.
+- Pending - Human relevance judgments and conversational quality evaluation.

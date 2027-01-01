@@ -245,7 +245,8 @@ and [training and opt-in instructions](training/README.md).
 [Audio setup and results](docs/phase3.md) cover the optional reranker.
 Top-ten recovery stayed at 22/200. Hybrid remains the UI default.
 
-## Next steps
+## Phase 4 conversational discovery
 
-
-- Phase 4 will build a conversational discovery agent.
+Open **Chat** to refine a mood, ask "Why #2?" or get five more matches.
+The local Qwen planner uses the explanation runtime. Hybrid retrieval supplies
+the track cards. See [chat setup, API and limitations](docs/phase4.md).
