@@ -15,9 +15,16 @@ const picks = {
   'Global pop': ['The Weeknd', 'Taylor Swift', 'Bruno Mars', 'Dua Lipa'],
 }
 
-export function Mainstream() {
+const names = new Intl.DisplayNames(['en'], { type: 'region' })
+const markets =
+  'IN US GB CA AU FR DE IT ES MX BR JP KR TW HK ID PH TH VN TR ZA NG EG AE SA PL NL SE CO AR UA PT IL MY NZ SG CL PE GR KE IE AT CH BE DK FI NO CZ HU RO LK GH JM MA CN'
+    .split(' ')
+    .sort((a, b) => names.of(a)!.localeCompare(names.of(b)!))
+
+export function Mainstream({ lyrics }: { lyrics: boolean }) {
+  const [notice, setNotice] = useState('')
   const [query, setQuery] = useState('')
-  const [country, setCountry] = useState('IN')
+  const [country, setCountry] = useState(lyrics ? 'auto' : 'IN')
   const [songs, setSongs] = useState<Song[]>([])
   const [term, setTerm] = useState('')
   const [busy, setBusy] = useState(false)
@@ -37,20 +44,40 @@ export function Mainstream() {
     setTerm(q)
     setSongs([])
     try {
-      const response = await fetch(
-        api + '/mainstream?' + new URLSearchParams({ q, country: region }),
-        { signal: request.signal },
-      )
+      setNotice('')
+      const response = lyrics
+        ? await fetch(api + '/identify', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ words: q, region }),
+            signal: request.signal,
+          })
+        : await fetch(
+            api + '/mainstream?' + new URLSearchParams({ q, country: region }),
+            { signal: request.signal },
+          )
       if (response.status === 429)
         throw new Error(
           'Please try again in ' +
             (response.headers.get('retry-after') || '60') +
             ' seconds.',
         )
+      if (response.status === 422)
+        throw new Error('Try a longer line with more distinctive words.')
       if (!response.ok)
         throw new Error('Apple search is unavailable. Try again shortly.')
       const rows = await response.json()
-      if (!request.signal.aborted) setSongs(rows)
+      if (!request.signal.aborted) {
+        setSongs(lyrics ? rows.songs : rows)
+        if (lyrics)
+          setNotice(
+            'Searched ' +
+              rows.searched
+                .map((code: string) => names.of(code))
+                .join(' and ') +
+              (rows.partial ? '. Another store was unavailable.' : '.'),
+          )
+      }
     } catch (e) {
       if (!request.signal.aborted)
         setError(
@@ -76,11 +103,13 @@ export function Mainstream() {
         <div className="input">
           <Search size={22} />
           <input
-            aria-label="Song or artist"
-            maxLength={120}
+            aria-label={lyrics ? 'Lyrics' : 'Song or artist'}
+            maxLength={lyrics ? 300 : 120}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="Search songs or artists…"
+            placeholder={
+              lyrics ? 'Type or paste a lyric…' : 'Search songs or artists…'
+            }
           />
         </div>
         <div className="tools">
@@ -99,16 +128,32 @@ export function Mainstream() {
               }
             }}
           >
-            <option value="IN">India</option>
-            <option value="US">United States</option>
+            {lyrics ? (
+              <>
+                <option value="auto">Auto region</option>
+                {markets.map((code) => (
+                  <option key={code} value={code}>
+                    {names.of(code)}
+                  </option>
+                ))}
+              </>
+            ) : (
+              <>
+                <option value="IN">India</option>
+                <option value="US">United States</option>
+              </>
+            )}
           </select>
           <button className="go" disabled={!query.trim() || busy}>
-            Search <ArrowRight size={18} />
+            {lyrics ? 'Find song' : 'Search'} <ArrowRight size={18} />
           </button>
         </div>
       </form>
       <p className="privacy">
-        Searches go to Apple’s music catalog. No sign-in needed.
+        Searches go to Apple’s music catalog.{' '}
+        {lyrics
+          ? 'Matches are estimates. Coverage varies by language and region.'
+          : 'No sign-in needed.'}
       </p>
       {term && (
         <button
@@ -122,10 +167,11 @@ export function Mainstream() {
             setSongs([])
           }}
         >
-          ← Browse artists
+          {lyrics ? 'Clear search' : '← Browse artists'}
         </button>
       )}
-      {!term &&
+      {!lyrics &&
+        !term &&
         Object.entries(picks).map(([label, names]) => (
           <section className="picks" key={label}>
             <h2>{label}</h2>
@@ -139,6 +185,7 @@ export function Mainstream() {
           </section>
         ))}
       <div aria-live="polite">
+        {term && notice && <p>{notice}</p>}
         {busy ? (
           <p role="status">
             <LoaderCircle className="spin" /> Searching…
@@ -146,12 +193,14 @@ export function Mainstream() {
         ) : error ? (
           <p role="alert">{error}</p>
         ) : term && !songs.length ? (
-          <p>No matches. Try another spelling or storefront.</p>
+          <p>No matches. Try another line, spelling or region.</p>
         ) : (
           songs.length > 0 && (
             <>
               <div className="summary">
-                <h2>Matches for “{term}”</h2>
+                <h2>
+                  {lyrics ? 'Possible matches' : 'Matches for “' + term + '”'}
+                </h2>
                 <span>{songs.length} songs</span>
               </div>
               {songs.map((s, i) => (
