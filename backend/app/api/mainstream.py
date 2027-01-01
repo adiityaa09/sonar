@@ -1,5 +1,6 @@
 """Metadata-only storefront search, isolated from the local FMA index."""
 
+from hashlib import sha256
 from threading import Lock
 from time import monotonic
 from typing import Annotated, Literal
@@ -56,8 +57,8 @@ class Storefront:
         self.cache = {}
         self.limit = ExplanationLimit(16)
 
-    def search(self, term: str, country: Store):
-        key = (country, term.casefold())
+    def search(self, term: str, country: str):
+        key = (country, sha256(term.casefold().encode()).digest())
         with self.lock:
             now = monotonic()
             self.cache = {k: v for k, v in self.cache.items() if v[0] > now}

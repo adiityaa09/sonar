@@ -1,18 +1,27 @@
 # Sonar
 
-**Mainstream** opens first. Search for a title or artist, or choose a Bollywood,
-Punjabi or global pop shortcut. India is the default storefront. Change to the
-United States to check that catalog. These shortcuts are editorial selections.
+**Lyrics** opens first. Paste a short distinctive line and select Find song.
+The default lookup searches India and the US. For some writing systems it
+substitutes a regional store for India. Pick a country to search only that
+store. Song or artist retains the India and US title and artist lookup.
+
+`POST /identify` accepts JSON such as
+`{"words":"how sweet the sound that saved a wretch","region":"auto"}`.
+Use 4 or more letters or digits within 300 characters. The optional region
+also accepts an uppercase two-letter storefront code. The API combines
+store rankings by title and artist and returns up to six candidates.
+Check searched and partial for the storefronts that responded.
+
+Apple returns ranked catalog metadata. There is no exact lyric verification
+or guarantee of coverage. Common phrases, translations, alternate spellings,
+covers and regional availability can all affect the results. No lyrics
+are downloaded or displayed. Neither screen queries the FMA database.
 
 The API forwards submitted mainstream terms and the storefront to the
 [Apple Search API](https://performance-partners.apple.com/search-api).
 It keeps song metadata in memory for five minutes and limits uncached
 requests to 16 per minute per process. Results link to Apple Music and
 a Spotify search. There is no Spotify account connection or audio playback.
-
-**FMA search** and **FMA chat** still run locally. Describe a listening moment
-such as *quiet piano for a rainy afternoon*. The models and evaluation
-benchmarks use Free Music Archive tracks exclusively.
 
 ## Start an initialized checkout
 
@@ -36,9 +45,8 @@ npm.cmd run dev
 ```
 
 Open [Sonar](http://127.0.0.1:5173). Use this exact origin for browser
-access. FMA search defaults to Hybrid with Explain off. The search API defaults
-to Vector. Turn on Explain before searching to see model or catalog notes.
-FMA search requests ten hits. Abstract artwork is decorative.
+access. For the two online searches, Docker is optional. The local research
+API and evaluation workflows below still use FMA and PostgreSQL.
 
 ## Architecture
 
@@ -252,7 +260,7 @@ and [training and opt-in instructions](training/README.md).
 ## Phase 3 audio reranking
 
 [Audio setup and results](docs/phase3.md) cover the optional reranker.
-Top-ten recovery stayed at 22/200. Hybrid remains the UI default.
+Top-ten recovery stayed at 22/200. This experiment is available via the local search API.
 
 ## Mainstream lookup
 
@@ -262,6 +270,6 @@ The response contains title, artist, album, ID and Apple link.
 
 ## Phase 4 conversational discovery
 
-Open **Chat** to refine a mood, ask "Why #2?" or get five more matches.
+Use the legacy `POST /chat` API to refine a mood, ask "Why #2?" or get five more matches.
 The local Qwen planner uses the explanation runtime. Hybrid retrieval supplies
 the track cards. See [chat setup, API and limitations](docs/phase4.md).

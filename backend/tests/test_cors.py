@@ -18,6 +18,8 @@ def test_browser_access() -> None:
                 ("/search", "GET", 200),
                 ("/search", "POST", 400),
                 ("/chat", "POST", 200),
+                ("/identify", "POST", 200),
+                ("/identify", "GET", 400),
                 ("/chat", "GET", 400),
             ]:
                 preflight = await c.options(

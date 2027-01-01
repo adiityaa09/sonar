@@ -22,5 +22,7 @@
 - Done - [Phase 4](docs/phase4.md) adds local conversational discovery,
   numbered track references, pagination and a tab-local chat interface.
 - Pending - Human relevance judgments and conversational quality evaluation.
-- Mainstream discovery now opens by default with Indian and US Apple catalog
+- Mainstream discovery launched with Indian and US Apple catalog
   lookup and Spotify search links. FMA models and evaluation stay separate.
+- Lyrics now opens first. The two online screens use Apple song metadata only.
+  The FMA research endpoints remain separate. No exact match guarantee.
