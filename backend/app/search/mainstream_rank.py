@@ -21,10 +21,20 @@ def encoders():
     return load_checkpoint(CHECKPOINT), get_encoder()
 
 
-def rank(query: str, songs: list[Song], query_model: Encoder, documents: Encoder) -> list[int]:
+def rank(
+    query: str,
+    songs: list[Song],
+    query_model: Encoder,
+    documents: Encoder,
+    *,
+    use_tags: bool = True,
+) -> list[int]:
     if not songs:
         return []
-    texts = [build_document(s.title, s.artist, s.genre or "unknown", tags(s)) for s in songs]
+    texts = [
+        build_document(s.title, s.artist, s.genre or "unknown", tags(s) if use_tags else [])
+        for s in songs
+    ]
     vector = encode(query_model, [query])[0]
     scores = encode(documents, texts) @ vector
     return np.argsort(-scores, kind="stable").tolist()

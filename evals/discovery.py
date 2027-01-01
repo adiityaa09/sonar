@@ -26,14 +26,15 @@ CASES = [
 
 
 def main():
-    scores = {key: [] for key in ("catalog", "original", "minilm-v1")}
+    scores = {key: [] for key in ("catalog", "original", "minilm-v1", "tuned_without_tags")}
     covered = changed = tagged = total = 0
     for query, targets in CASES:
         result = discover(RequestBody(query=query))
         if result.ranking != "minilm-v1" or result.partial:
             raise RuntimeError("Full retrieval and trained model required")
         catalog = sorted(result.songs, key=lambda s: s.catalog_rank)
-        _, base = encoders()
+        tuned, base = encoders()
+        plain = [catalog[i] for i in rank(query, catalog, tuned, base, use_tags=False)]
         original = [catalog[i] for i in rank(query, catalog, base, base)]
         relevant = {s.id for s in catalog if s.title.casefold().startswith(targets)}
         covered += bool(relevant)
@@ -43,6 +44,7 @@ def main():
         for key, rows in [
             ("catalog", catalog),
             ("original", original),
+            ("tuned_without_tags", plain),
             ("minilm-v1", result.songs),
         ]:
             ids = [s.id for s in rows]
