@@ -99,3 +99,46 @@ export function loadTaste(): Taste {
   }
   return blank
 }
+
+type Candidate = { artist: string; genre: string; cues?: string[] }
+export function personalize<T extends Candidate>(songs: T[], taste: Taste) {
+  const counts = new Map(taste.history.map((h) => [key(h.name), h.plays]))
+  const peak = Math.max(1, ...counts.values())
+  const favorites = new Set(taste.favorites.map(key))
+  return songs
+    .map((song, index) => {
+      const reasons: string[] = []
+      let boost = 0
+      if (taste.enabled) {
+        const artist = key(song.artist)
+        const credits = [
+          artist,
+          ...artist.split(/\s+(?:&|feat\.?|ft\.?|x)\s+|,\s+/),
+        ]
+        if (credits.some((c) => favorites.has(c))) {
+          boost += 3.5
+          reasons.push('Favorite artist')
+        }
+        const plays = Math.max(...credits.map((c) => counts.get(c) ?? 0))
+        if (plays) {
+          boost += (3 * Math.log1p(plays)) / Math.log1p(peak)
+          reasons.push(
+            plays === 1 ? '1 imported play' : plays + ' imported plays',
+          )
+        }
+        const labels = [song.genre, ...(song.cues ?? [])].map(key)
+        const matches = taste.styles.filter((s) => labels.includes(key(s)))
+        if (matches.length) {
+          boost += Math.min(3, 2 * matches.length)
+          reasons.push(...matches)
+        }
+      }
+      return {
+        song,
+        reasons,
+        position: index - Math.min(6, boost),
+        original: index,
+      }
+    })
+    .sort((a, b) => a.position - b.position || a.original - b.original)
+}
