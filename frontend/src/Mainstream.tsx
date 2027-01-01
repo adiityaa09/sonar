@@ -6,6 +6,9 @@ type Song = {
   id: number
   title: string
   artist: string
+  genre: string
+  cues?: string[]
+  catalog_rank?: number
   album: string
   url: string
 }
@@ -21,7 +24,16 @@ const markets =
     .split(' ')
     .sort((a, b) => names.of(a)!.localeCompare(names.of(b)!))
 
-export function Mainstream({ lyrics }: { lyrics: boolean }) {
+export function Mainstream({
+  lyrics,
+  discover,
+}: {
+  lyrics: boolean
+  discover: boolean
+}) {
+  const [artist, setArtist] = useState('')
+  const [trained, setTrained] = useState(false)
+  const [baseline, setBaseline] = useState(false)
   const [notice, setNotice] = useState('')
   const [query, setQuery] = useState('')
   const [country, setCountry] = useState(lyrics ? 'auto' : 'IN')
@@ -45,17 +57,28 @@ export function Mainstream({ lyrics }: { lyrics: boolean }) {
     setSongs([])
     try {
       setNotice('')
-      const response = lyrics
-        ? await fetch(api + '/identify', {
+      setBaseline(false)
+      setTrained(false)
+      const response = discover
+        ? await fetch(api + '/discover', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ words: q, region }),
+            body: JSON.stringify({ query: q, country: region, artist }),
             signal: request.signal,
           })
-        : await fetch(
-            api + '/mainstream?' + new URLSearchParams({ q, country: region }),
-            { signal: request.signal },
-          )
+        : lyrics
+          ? await fetch(api + '/identify', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ words: q, region }),
+              signal: request.signal,
+            })
+          : await fetch(
+              api +
+                '/mainstream?' +
+                new URLSearchParams({ q, country: region }),
+              { signal: request.signal },
+            )
       if (response.status === 429)
         throw new Error(
           'Please try again in ' +
@@ -68,7 +91,20 @@ export function Mainstream({ lyrics }: { lyrics: boolean }) {
         throw new Error('Apple search is unavailable. Try again shortly.')
       const rows = await response.json()
       if (!request.signal.aborted) {
-        setSongs(lyrics ? rows.songs : rows)
+        setSongs(lyrics || discover ? rows.songs : rows)
+        if (discover) {
+          setTrained(rows.ranking === 'minilm-v1')
+          setNotice(
+            (rows.ranking === 'minilm-v1'
+              ? 'Ranked by Sonar MiniLM v1'
+              : rows.ranking === 'catalog'
+                ? 'Model unavailable. Showing catalog order'
+                : 'No candidates') +
+              ' · ' +
+              rows.sources.join(' + ') +
+              (rows.partial ? ' · Partial catalog results' : ''),
+          )
+        }
         if (lyrics)
           setNotice(
             'Searched ' +
@@ -103,22 +139,44 @@ export function Mainstream({ lyrics }: { lyrics: boolean }) {
         <div className="input">
           <Search size={22} />
           <input
-            aria-label={lyrics ? 'Lyrics' : 'Song or artist'}
-            maxLength={lyrics ? 300 : 120}
+            aria-label={
+              discover
+                ? 'Describe the music'
+                : lyrics
+                  ? 'Lyrics'
+                  : 'Song or artist'
+            }
+            maxLength={discover ? 240 : lyrics ? 300 : 120}
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder={
-              lyrics ? 'Type or paste a lyric…' : 'Search songs or artists…'
+              discover
+                ? 'Sad Hindi songs for a late-night drive…'
+                : lyrics
+                  ? 'Type or paste a lyric…'
+                  : 'Search songs or artists…'
             }
           />
         </div>
+        {discover && (
+          <div className="input artist-filter">
+            <input
+              value={artist}
+              maxLength={100}
+              aria-label="Limit to artist"
+              placeholder="Limit to an artist (optional)"
+              onChange={(e) => setArtist(e.target.value)}
+            />
+          </div>
+        )}
         <div className="tools">
           <select
             aria-label="Apple storefront"
             value={country}
             onChange={(e) => {
               setCountry(e.target.value)
-              if (term && query.trim() === term) void find(term, e.target.value)
+              if (!discover && term && query.trim() === term)
+                void find(term, e.target.value)
               else if (term) {
                 active.current?.abort()
                 setBusy(false)
@@ -145,7 +203,8 @@ export function Mainstream({ lyrics }: { lyrics: boolean }) {
             )}
           </select>
           <button className="go" disabled={!query.trim() || busy}>
-            {lyrics ? 'Find song' : 'Search'} <ArrowRight size={18} />
+            {discover ? 'Discover' : lyrics ? 'Find song' : 'Search'}{' '}
+            <ArrowRight size={18} />
           </button>
         </div>
       </form>
@@ -153,7 +212,9 @@ export function Mainstream({ lyrics }: { lyrics: boolean }) {
         Searches go to Apple’s music catalog.{' '}
         {lyrics
           ? 'Matches are estimates. Coverage varies by language and region.'
-          : 'No sign-in needed.'}
+          : discover
+            ? 'Mood tags are editorial. Ranking uses song metadata.'
+            : 'No sign-in needed.'}
       </p>
       {term && (
         <button
@@ -167,10 +228,25 @@ export function Mainstream({ lyrics }: { lyrics: boolean }) {
             setSongs([])
           }}
         >
-          {lyrics ? 'Clear search' : '← Browse artists'}
+          {lyrics || discover ? 'Clear search' : '← Browse artists'}
         </button>
       )}
-      {!lyrics &&
+      {discover && !term && (
+        <div className="prompts">
+          {[
+            'Sad Hindi songs for a late night drive',
+            'Punjabi dance party',
+            'Quiet piano after a breakup',
+            'Synth pop for night driving',
+          ].map((q) => (
+            <button key={q} onClick={() => find(q)}>
+              {q}
+            </button>
+          ))}
+        </div>
+      )}
+      {!discover &&
+        !lyrics &&
         !term &&
         Object.entries(picks).map(([label, names]) => (
           <section className="picks" key={label}>
@@ -185,7 +261,18 @@ export function Mainstream({ lyrics }: { lyrics: boolean }) {
           </section>
         ))}
       <div aria-live="polite">
-        {term && notice && <p>{notice}</p>}
+        {term && notice && (
+          <p>{baseline ? 'Catalog order · Same candidates' : notice}</p>
+        )}
+        {trained && term && (
+          <button
+            className="compare"
+            aria-pressed={baseline}
+            onClick={() => setBaseline(!baseline)}
+          >
+            {baseline ? 'Show Sonar ranking' : 'Compare catalog order'}
+          </button>
+        )}
         {busy ? (
           <p role="status">
             <LoaderCircle className="spin" /> Searching…
@@ -193,7 +280,7 @@ export function Mainstream({ lyrics }: { lyrics: boolean }) {
         ) : error ? (
           <p role="alert">{error}</p>
         ) : term && !songs.length ? (
-          <p>No matches. Try another line, spelling or region.</p>
+          <p>No matches. Try different words or another region.</p>
         ) : (
           songs.length > 0 && (
             <>
@@ -203,11 +290,22 @@ export function Mainstream({ lyrics }: { lyrics: boolean }) {
                 </h2>
                 <span>{songs.length} songs</span>
               </div>
-              {songs.map((s, i) => (
+              {(baseline
+                ? [...songs].sort((a, b) => a.catalog_rank! - b.catalog_rank!)
+                : songs
+              ).map((s, i) => (
                 <article key={s.id}>
                   <span className="rank">{String(i + 1).padStart(2, '0')}</span>
                   <div className="meta">
                     <h3>{s.title}</h3>
+                    {discover && (
+                      <div className="tags">
+                        {s.genre && <b>{s.genre}</b>}
+                        {s.cues?.map((t) => (
+                          <span key={t}>{t}</span>
+                        ))}
+                      </div>
+                    )}
                     <p>
                       {s.artist}
                       {s.album && <span> · {s.album}</span>}
