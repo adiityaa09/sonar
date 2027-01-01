@@ -27,7 +27,7 @@ class ExplanationLimit:
                 retry = max(1, ceil(window[0] + 60 - now))
                 raise HTTPException(
                     429,
-                    "Explanation request limit reached",
+                    "Request limit reached",
                     headers={"Retry-After": str(retry)},
                 )
             window.append(now)

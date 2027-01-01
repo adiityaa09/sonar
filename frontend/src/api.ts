@@ -37,12 +37,44 @@ export async function search(
     )
   }
   if (response.status === 503 && mode === 'audio')
-    throw new Error('Audio ranking is unavailable. Try Hybrid or check the local audio model.')
+    throw new Error(
+      'Audio ranking is unavailable. Try Hybrid or check the local audio model.',
+    )
   if (response.status === 503)
     throw new Error(
       'Search is unavailable. Check the catalog and local model, then retry.',
     )
   if (!response.ok)
     throw new Error('Search failed. Check your search terms and try again.')
+  return response.json()
+}
+
+export type ChatContext = { query: string; seen: number[]; count: number }
+export type Reply = {
+  reply: string
+  source: 'model' | 'catalog' | 'fallback'
+  context: ChatContext | null
+  results: Track[]
+}
+
+export async function chat(
+  message: string,
+  context: ChatContext | null,
+  signal: AbortSignal,
+): Promise<Reply> {
+  const response = await fetch(api + '/chat', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ message, context }),
+    signal,
+  })
+  if (response.status === 429)
+    throw new Error(
+      'Try again in ' +
+        (response.headers.get('retry-after') || '60') +
+        ' seconds.',
+    )
+  if (!response.ok)
+    throw new Error('Chat unavailable. Check the catalog and retry.')
   return response.json()
 }

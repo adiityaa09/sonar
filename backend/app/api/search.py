@@ -62,10 +62,19 @@ def search(
     if explain:
         check_limit(request)
 
-    def respond(hits: list[SearchHit]) -> SearchResponse:
-        results = request.app.state.explanations.explain(query, hits) if explain else hits
-        return SearchResponse(query=query, mode=mode, results=results)
+    hits = ranked_tracks(query, encoder, lookup, keywords, k, mode)
+    results = request.app.state.explanations.explain(query, hits) if explain else hits
+    return SearchResponse(query=query, mode=mode, results=results)
 
+
+def ranked_tracks(
+    query: str,
+    encoder: Callable[[], Encoder],
+    lookup: Retriever,
+    keywords: KeywordRetriever,
+    k: int,
+    mode: SearchMode,
+) -> list[SearchHit]:
     if mode == "audio":
         try:
             model, index, weight = audio_bundle()
@@ -76,13 +85,13 @@ def search(
             ranked = rerank(candidates, vector, index, weight)
         except (SQLAlchemyError, RuntimeError, ValueError, OSError, KeyError) as exc:
             raise HTTPException(503, "Audio ranking unavailable") from exc
-        return respond(ranked[:k])
+        return ranked[:k]
 
     limit = CANDIDATES if mode == "hybrid" else k
     try:
         lexical = keywords(query, limit) if mode != "vector" else []
         if mode == "keyword":
-            return respond(lexical)
+            return lexical
         try:
             model = encoder()
         except Exception as exc:
@@ -94,4 +103,4 @@ def search(
     if not semantic:
         raise HTTPException(503, "No searchable embeddings available")
     hits = reciprocal_rank_fusion(lexical, semantic, k) if mode == "hybrid" else semantic
-    return respond(hits)
+    return hits

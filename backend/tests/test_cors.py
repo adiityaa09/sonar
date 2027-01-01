@@ -14,9 +14,14 @@ def test_browser_access() -> None:
             assert "retry-after" in allowed.headers["access-control-expose-headers"].lower()
             blocked = await c.get("/health", headers={"Origin": "https://example.org"})
             assert "access-control-allow-origin" not in blocked.headers
-            for method, status in [("GET", 200), ("POST", 400)]:
+            for path, method, status in [
+                ("/search", "GET", 200),
+                ("/search", "POST", 400),
+                ("/chat", "POST", 200),
+                ("/chat", "GET", 400),
+            ]:
                 preflight = await c.options(
-                    "/search",
+                    path,
                     headers={"Origin": origin, "Access-Control-Request-Method": method},
                 )
                 assert preflight.status_code == status
