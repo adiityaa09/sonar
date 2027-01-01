@@ -1,6 +1,7 @@
 # Phase 4 | Conversational discovery
 
-Open Chat in the local Sonar interface. Ask for rainy day jazz, then try
+The current interface excludes FMA. This document describes the earlier
+chat interface and the retained local POST /chat API. Ask for rainy day jazz, then try
 "make it calmer". Use the numbers on the latest five cards.
 
 | Message | Action |
