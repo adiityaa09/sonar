@@ -89,7 +89,14 @@ export function Mainstream() {
             value={country}
             onChange={(e) => {
               setCountry(e.target.value)
-              if (term) void find(query.trim() || term, e.target.value)
+              if (term && query.trim() === term) void find(term, e.target.value)
+              else if (term) {
+                active.current?.abort()
+                setBusy(false)
+                setError('')
+                setTerm('')
+                setSongs([])
+              }
             }}
           >
             <option value="IN">India</option>
