@@ -161,111 +161,117 @@ function App() {
             </p>
           </section>
         )}
-        <div className='switcher'>
-          <button aria-pressed={!chatting} onClick={() => setChatting(false)}><Search size={15}/> Search</button>
-          <button aria-pressed={chatting} onClick={() => setChatting(true)}><Sparkles size={15}/> Chat</button>
+        <div className="switcher">
+          <button aria-pressed={!chatting} onClick={() => setChatting(false)}>
+            <Search size={15} /> Search
+          </button>
+          <button aria-pressed={chatting} onClick={() => setChatting(true)}>
+            <Sparkles size={15} /> Chat
+          </button>
         </div>
-        <div hidden={!chatting}><Chat /></div>
+        <div hidden={!chatting}>
+          <Chat />
+        </div>
         <div hidden={chatting}>
-        <form
-          onSubmit={(e) => {
-            e.preventDefault()
-            void submit(q)
-          }}
-        >
-          <div className="input">
-            <Search size={24} />
-            <input
-              aria-label="Search music"
-              ref={input}
-              placeholder="Describe your ideal sound…"
-              maxLength={1000}
-              value={q}
-              onChange={(e) => setQ(e.target.value)}
-            />
-            {q && (
-              <button type="button" aria-label="Clear search" onClick={reset}>
-                <X size={20} />
+          <form
+            onSubmit={(e) => {
+              e.preventDefault()
+              void submit(q)
+            }}
+          >
+            <div className="input">
+              <Search size={24} />
+              <input
+                aria-label="Search music"
+                ref={input}
+                placeholder="Describe your ideal sound…"
+                maxLength={1000}
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+              />
+              {q && (
+                <button type="button" aria-label="Clear search" onClick={reset}>
+                  <X size={20} />
+                </button>
+              )}
+            </div>
+            <div className="tools">
+              <div role="group" aria-label="Search mode" className="modes">
+                {modes.map((m) => (
+                  <button
+                    key={m.id}
+                    type="button"
+                    title={m.detail}
+                    aria-pressed={mode === m.id}
+                    onClick={() => setMode(m.id)}
+                  >
+                    <m.icon size={16} />
+                    {m.name}
+                  </button>
+                ))}
+              </div>
+              <button
+                className="explain"
+                type="button"
+                role="switch"
+                aria-checked={explain}
+                onClick={() => setExplain(!explain)}
+              >
+                <Sparkles size={16} />
+                Explain
+                <span />
               </button>
-            )}
-          </div>
-          <div className="tools">
-            <div role="group" aria-label="Search mode" className="modes">
-              {modes.map((m) => (
+              <button
+                className="go"
+                disabled={!q.trim() || state.kind === 'loading'}
+              >
+                Search <ArrowRight size={18} />
+              </button>
+            </div>
+          </form>
+          {landing && (
+            <div className="suggestions">
+              <span>Try</span>
+              {suggestions.map((s) => (
                 <button
-                  key={m.id}
                   type="button"
-                  title={m.detail}
-                  aria-pressed={mode === m.id}
-                  onClick={() => setMode(m.id)}
+                  key={s.text}
+                  onClick={() =>
+                    submit(
+                      mode === 'keyword'
+                        ? s.text.split(' ').join(' OR ')
+                        : s.text,
+                    )
+                  }
                 >
-                  <m.icon size={16} />
-                  {m.name}
+                  <s.icon size={15} />
+                  {s.text}
                 </button>
               ))}
             </div>
-            <button
-              className="explain"
-              type="button"
-              role="switch"
-              aria-checked={explain}
-              onClick={() => setExplain(!explain)}
-            >
-              <Sparkles size={16} />
-              Explain
-              <span />
-            </button>
-            <button
-              className="go"
-              disabled={!q.trim() || state.kind === 'loading'}
-            >
-              Search <ArrowRight size={18} />
-            </button>
-          </div>
-        </form>
-        {landing && (
-          <div className="suggestions">
-            <span>Try</span>
-            {suggestions.map((s) => (
-              <button
-                type="button"
-                key={s.text}
-                onClick={() =>
-                  submit(
-                    mode === 'keyword'
-                      ? s.text.split(' ').join(' OR ')
-                      : s.text,
-                  )
-                }
-              >
-                <s.icon size={15} />
-                {s.text}
-              </button>
-            ))}
-          </div>
-        )}
-        <div aria-live="polite">
-          {state.kind === 'loading' && (
-            <section className="message">
-              <LoaderCircle className="spin" />
-              <h2>Searching the catalog…</h2>
-              <p>
-                {state.explain
-                  ? 'Generating explanations locally may take a minute.'
-                  : 'The first search may take a few seconds.'}
-              </p>
-              <button onClick={reset}>Cancel</button>
-            </section>
           )}
-          {state.kind === 'error' && (
-            <section className="message">
-              <h2>Search unavailable</h2>
-              <p>{state.message}</p>
-              <button onClick={() => submit(q)}>Try again</button>
-            </section>
-          )}
-          {state.kind === 'results' && <Tracks data={state.data} />}
-        </div>
+          <div aria-live="polite">
+            {state.kind === 'loading' && (
+              <section className="message">
+                <LoaderCircle className="spin" />
+                <h2>Searching the catalog…</h2>
+                <p>
+                  {state.explain
+                    ? 'Generating explanations locally may take a minute.'
+                    : 'The first search may take a few seconds.'}
+                </p>
+                <button onClick={reset}>Cancel</button>
+              </section>
+            )}
+            {state.kind === 'error' && (
+              <section className="message">
+                <h2>Search unavailable</h2>
+                <p>{state.message}</p>
+                <button onClick={() => submit(q)}>Try again</button>
+              </section>
+            )}
+            {state.kind === 'results' && <Tracks data={state.data} />}
+          </div>
         </div>
       </main>
       <dialog ref={help} aria-labelledby="help-title">

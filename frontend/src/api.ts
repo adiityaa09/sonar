@@ -37,7 +37,9 @@ export async function search(
     )
   }
   if (response.status === 503 && mode === 'audio')
-    throw new Error('Audio ranking is unavailable. Try Hybrid or check the local audio model.')
+    throw new Error(
+      'Audio ranking is unavailable. Try Hybrid or check the local audio model.',
+    )
   if (response.status === 503)
     throw new Error(
       'Search is unavailable. Check the catalog and local model, then retry.',
@@ -67,7 +69,12 @@ export async function chat(
     signal,
   })
   if (response.status === 429)
-    throw new Error('Try again in ' + (response.headers.get('retry-after') || '60') + ' seconds.')
-  if (!response.ok) throw new Error('Chat unavailable. Check the catalog and retry.')
+    throw new Error(
+      'Try again in ' +
+        (response.headers.get('retry-after') || '60') +
+        ' seconds.',
+    )
+  if (!response.ok)
+    throw new Error('Chat unavailable. Check the catalog and retry.')
   return response.json()
 }

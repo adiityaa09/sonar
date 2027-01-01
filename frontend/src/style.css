@@ -571,7 +571,9 @@ article {
   }
 }
 
-.switcher, .chat-title, .prompts {
+.switcher,
+.chat-title,
+.prompts {
   display: flex;
   align-items: center;
   gap: 8px;
@@ -581,14 +583,16 @@ article {
   justify-content: center;
   margin: 0 auto 20px;
 }
-.switcher button, .prompts button {
+.switcher button,
+.prompts button {
   background: #171b17;
   color: #c0c7be;
   border: 1px solid var(--line);
   border-radius: 25px;
   padding: 9px 16px;
 }
-.switcher [aria-pressed="true"], .prompts button:hover {
+.switcher [aria-pressed='true'],
+.prompts button:hover {
   color: var(--accent);
   background: #26311e;
   border-color: #c0f77855;
@@ -603,7 +607,8 @@ article {
 .chat-title strong {
   font-size: 20px;
 }
-.chat-title button, .chat summary {
+.chat-title button,
+.chat summary {
   cursor: pointer;
   color: #bfc8bc;
 }
@@ -622,7 +627,8 @@ article {
 .chat p {
   color: #d8dfd4;
 }
-.chat small, .chat [role="alert"] {
+.chat small,
+.chat [role='alert'] {
   color: #efbe89;
 }
 .chat form {
@@ -638,7 +644,7 @@ article {
   flex-shrink: 0;
 }
 .chat .input button:disabled {
-  opacity: .55;
+  opacity: 0.55;
 }
 .prompts {
   flex-wrap: wrap;
