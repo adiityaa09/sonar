@@ -36,6 +36,8 @@ export function Mainstream({
   const [taste, setTaste] = useState(loadTaste)
   const [warning, setWarning] = useState(false)
   function changeTaste(next: Taste) {
+    if (next === blank || (taste.history.length && !next.history.length))
+      setArtist('')
     setTaste(next)
     setBaseline(false)
     try {
@@ -186,7 +188,12 @@ export function Mainstream({
           taste={taste}
           update={changeTaste}
           warning={warning}
-          choose={(value) => setArtist(value)}
+          choose={(value) => {
+            setArtist(value)
+            document
+              .querySelector<HTMLDetailsElement>('.taste')
+              ?.removeAttribute('open')
+          }}
         />
       )}
       <form

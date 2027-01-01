@@ -689,7 +689,8 @@ article {
   display: grid;
   gap: 12px;
 }
-.listen a, .popular .back {
+.listen a,
+.popular .back {
   display: flex;
   align-items: center;
   gap: 5px;
@@ -784,7 +785,9 @@ article {
   font-size: 14px;
   overflow-wrap: anywhere;
 }
-.taste summary, .taste .toggle, .add-artist {
+.taste summary,
+.taste .toggle,
+.add-artist {
   display: flex;
   align-items: center;
   gap: 10px;
@@ -804,16 +807,27 @@ article {
   min-width: 0;
   margin: 0;
 }
-.taste input { accent-color: var(--accent); }
-.taste h3 { margin: 20px 0 9px; font-size: 16px; }
-.taste p { margin: 9px 0; }
-.taste button { max-width: 100%; }
-.taste button[aria-pressed="true"] {
+.taste input {
+  accent-color: var(--accent);
+}
+.taste h3 {
+  margin: 20px 0 9px;
+  font-size: 16px;
+}
+.taste p {
+  margin: 9px 0;
+}
+.taste button {
+  max-width: 100%;
+}
+.taste button[aria-pressed='true'] {
   color: var(--accent);
   background: #26311e;
   border-color: #c0f77855;
 }
-.add-artist { margin-bottom: 10px; }
+.add-artist {
+  margin-bottom: 10px;
+}
 .add-artist input {
   min-width: 0;
   flex: 1;
@@ -821,8 +835,11 @@ article {
   padding: 12px;
   border-radius: 9px;
 }
-.taste input[type="file"] { max-width: 100%; }
-.taste input::file-selector-button, .add-artist button {
+.taste input[type='file'] {
+  max-width: 100%;
+}
+.taste input::file-selector-button,
+.add-artist button {
   background: var(--accent);
   color: #11190c;
   border-radius: 10px;
@@ -834,7 +851,21 @@ article {
   color: #f2c3ae;
   margin-top: 16px;
 }
-.taste-summary, .meta .taste-reason {
+.taste-summary,
+.meta .taste-reason {
   color: var(--accent);
   font-size: 13px;
+}
+
+.favorite-pair {
+  display: flex;
+  max-width: 100%;
+}
+.favorite-pair button:first-child {
+  border-radius: 20px 0 0 20px;
+  min-width: 0;
+}
+.favorite-pair button:last-child {
+  border-radius: 0 20px 20px 0;
+  padding: 8px;
 }

@@ -114,21 +114,30 @@ export function TastePanel({
             Add
           </button>
         </div>
+        {taste.favorites.length > 0 && (
+          <p>
+            Choose a favorite to fill the artist filter. Only a submitted search
+            sends the artist to Apple.
+          </p>
+        )}
         <div className="prompts">
           {taste.favorites.map((a) => (
-            <button
-              key={a}
-              aria-label={'Remove ' + a}
-              onClick={() =>
-                update({
-                  ...taste,
-                  favorites: taste.favorites.filter((f) => f !== a),
-                })
-              }
-            >
-              {a}
-              <X size={13} />
-            </button>
+            <span className="favorite-pair" key={a}>
+              <button onClick={() => choose(a)} aria-label={'Limit to ' + a}>
+                {a}
+              </button>
+              <button
+                aria-label={'Remove ' + a}
+                onClick={() =>
+                  update({
+                    ...taste,
+                    favorites: taste.favorites.filter((f) => f !== a),
+                  })
+                }
+              >
+                <X size={14} />
+              </button>
+            </span>
           ))}
         </div>
         <h3>Genres and moods</h3>
