@@ -22,6 +22,10 @@ or guarantee of coverage. Common phrases, translations, alternate spellings,
 covers and regional availability can all affect the results. No lyrics
 are downloaded or displayed. No browser search queries the FMA database.
 
+**My taste** in Discover personalizes rankings with favorite artists, styles
+and optional Spotify history JSON. Import and reranking run in your browser.
+See [privacy, setup and evaluation](docs/phase7.md).
+
 **Discover** ranks Apple candidates locally with the Phase 2 MiniLM model.
 Describe a mood and optionally limit the results to an artist. Compare
 catalog order uses the same songs. See [setup and measured limitations](docs/phase5.md).
