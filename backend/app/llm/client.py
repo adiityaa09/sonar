@@ -11,6 +11,8 @@ import httpx
 from app.api.schemas import SearchHit
 from app.config import LLMSettings
 from app.llm.grounding import SYSTEM, Citation, prompt, validate
+from app.llm.plan import Plan
+from app.llm.plan import payload as plan_payload
 from app.llm.runtime import CHECKSUM, MODEL, local_server
 
 CACHE = Path(__file__).resolve().parents[3] / ".cache" / "explanations"
@@ -56,6 +58,10 @@ class LocalLLM:
                     raise
             time.sleep(0.25 * 2**attempt)
         raise RuntimeError("Local model retries exhausted")
+
+    def plan(self, previous: str, message: str) -> Plan:
+        body = plan_payload(self.settings.llm_model, previous, message)
+        return Plan.model_validate_json(self._request(body))
 
     def explain(self, query: str, hit: SearchHit) -> Citation:
         payload = {
