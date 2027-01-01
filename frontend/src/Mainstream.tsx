@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { ArrowRight, ArrowUpRight, LoaderCircle, Search } from 'lucide-react'
 import { api } from './api'
+import { TastePanel } from './TastePanel'
+import { blank, loadTaste, personalize, storageKey, type Taste } from './taste'
 
 type Song = {
   id: number
@@ -31,6 +33,19 @@ export function Mainstream({
   lyrics: boolean
   discover: boolean
 }) {
+  const [taste, setTaste] = useState(loadTaste)
+  const [warning, setWarning] = useState(false)
+  function changeTaste(next: Taste) {
+    setTaste(next)
+    setBaseline(false)
+    try {
+      if (next === blank) localStorage.removeItem(storageKey)
+      else localStorage.setItem(storageKey, JSON.stringify(next))
+      setWarning(false)
+    } catch {
+      setWarning(true)
+    }
+  }
   const [fuzzy, setFuzzy] = useState(true)
   const [artist, setArtist] = useState('')
   const [trained, setTrained] = useState(false)
@@ -42,6 +57,18 @@ export function Mainstream({
   const [term, setTerm] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const personalized =
+    discover &&
+    trained &&
+    taste.enabled &&
+    !baseline &&
+    !!(taste.history.length || taste.favorites.length || taste.styles.length)
+  const ranked = personalize(
+    baseline
+      ? [...songs].sort((a, b) => a.catalog_rank! - b.catalog_rank!)
+      : songs,
+    personalized ? taste : blank,
+  )
   const active = useRef<AbortController | null>(null)
   useEffect(() => () => active.current?.abort(), [])
 
@@ -154,6 +181,14 @@ export function Mainstream({
 
   return (
     <section className="popular">
+      {discover && (
+        <TastePanel
+          taste={taste}
+          update={changeTaste}
+          warning={warning}
+          choose={(value) => setArtist(value)}
+        />
+      )}
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -309,6 +344,13 @@ export function Mainstream({
         {term && notice && (
           <p>{baseline ? 'Catalog order · Same candidates' : notice}</p>
         )}
+        {personalized && (
+          <p className="taste-summary">
+            {ranked.some((item) => item.reasons.length)
+              ? 'Personalized with My taste'
+              : 'No preference matches here. Showing MiniLM order.'}
+          </p>
+        )}
         {trained && term && (
           <button
             className="compare"
@@ -338,14 +380,17 @@ export function Mainstream({
                 </h2>
                 <span>{songs.length} songs</span>
               </div>
-              {(baseline
-                ? [...songs].sort((a, b) => a.catalog_rank! - b.catalog_rank!)
-                : songs
-              ).map((s, i) => (
+              {ranked.map(({ song: s, reasons, original }, i) => (
                 <article key={s.id}>
                   <span className="rank">{String(i + 1).padStart(2, '0')}</span>
                   <div className="meta">
                     <h3>{s.title}</h3>
+                    {!!reasons.length && (
+                      <p className="taste-reason">
+                        {reasons.join(' · ')}
+                        {original > i ? ' · Up ' + (original - i) : ''}
+                      </p>
+                    )}
                     {discover && (
                       <div className="tags">
                         {s.genre && <b>{s.genre}</b>}
