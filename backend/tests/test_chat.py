@@ -118,3 +118,9 @@ def test_chat_http_contract_and_limit(library, monkeypatch):
             assert int(blocked.headers["retry-after"]) > 0
 
     asyncio.run(run())
+
+
+@pytest.mark.parametrize("seen", [[1], [1, 1], list(range(1, 102))])
+def test_reject_invalid_page(seen):
+    with pytest.raises(ValidationError):
+        Context(query="music", seen=seen, count=2)

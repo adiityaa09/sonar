@@ -2,7 +2,7 @@ import re
 from typing import Literal
 
 from fastapi import APIRouter, HTTPException, Request
-from pydantic import BaseModel, ConfigDict, Field, PositiveInt
+from pydantic import BaseModel, ConfigDict, Field, PositiveInt, model_validator
 from sqlalchemy.exc import SQLAlchemyError
 
 from app.api.schemas import SearchHit
@@ -19,6 +19,12 @@ class Context(BaseModel):
     query: Phrase
     seen: list[PositiveInt] = Field(min_length=1, max_length=100)
     count: int = Field(ge=1, le=5)
+
+    @model_validator(mode="after")
+    def validate_page(self):
+        if self.count > len(self.seen) or len(set(self.seen)) != len(self.seen):
+            raise ValueError("Expected distinct IDs covering the latest page")
+        return self
 
 
 class Turn(BaseModel):
@@ -55,7 +61,7 @@ def respond(turn: Turn, service) -> Reply:
     )
     if reference:
         n = int(reference[2])
-        if not ctx or not 1 <= n <= min(ctx.count, len(seen)):
+        if not ctx or not 1 <= n <= ctx.count:
             return note("Choose a track number from the latest results.")
         # Resolve the reference against live train-only results, never client metadata.
         selected = seen[-ctx.count :][n - 1]
