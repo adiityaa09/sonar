@@ -86,7 +86,11 @@ export function Mainstream({
             ' seconds.',
         )
       if (response.status === 422)
-        throw new Error('Try a longer line with more distinctive words.')
+        throw new Error(
+          lyrics
+            ? 'Try a longer line with more distinctive words.'
+            : 'Check your search and try again.',
+        )
       if (!response.ok)
         throw new Error('Apple search is unavailable. Try again shortly.')
       const rows = await response.json()
@@ -222,6 +226,7 @@ export function Mainstream({
           onClick={() => {
             active.current?.abort()
             setTerm('')
+            setArtist('')
             setQuery('')
             setBusy(false)
             setError('')
@@ -275,7 +280,10 @@ export function Mainstream({
         )}
         {busy ? (
           <p role="status">
-            <LoaderCircle className="spin" /> Searching…
+            <LoaderCircle className="spin" />{' '}
+            {discover
+              ? 'Looking up songs and ranking them on this device…'
+              : 'Searching…'}
           </p>
         ) : error ? (
           <p role="alert">{error}</p>
